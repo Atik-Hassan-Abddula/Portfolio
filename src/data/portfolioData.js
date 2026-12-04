@@ -169,6 +169,36 @@ export const projectsData = [
     badge: "Online Library",
     screenshot: "/screenshots/booknook.png",
   },
+  {
+  id: "mentorlagbe",
+  title: "MentorLagbe",
+  subtitle: "Online Tuition & Tutor Finding Platform",
+  description:
+    "A full-stack tuition management platform where students can find tutors, explore tuition opportunities, post tuition requirements, apply for tuition jobs, and manage their learning experience. Tutors can discover opportunities, submit applications, and manage their profiles.",
+  technologies: [
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Tailwind CSS",
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "Stripe",
+  ],
+  features: [
+    "Explore and search tuition opportunities",
+    "Filter tuitions by subject, class level, and mode",
+    "Students can post and manage tuition listings",
+    "Tutors can apply for available tuition opportunities",
+    "Role-based dashboards for students, tutors, and admins",
+    "Subscription plans with Stripe payment integration",
+  ],
+  liveUrl: "https://mentor-teal-nine.vercel.app/",
+  githubUrl: "YOUR_MENTORLAGBE_GITHUB_REPOSITORY_URL",
+  gradient: "from-blue-600 via-indigo-600 to-violet-700",
+  badge: "Tuition Management",
+  screenshot: "/screenshots/mentorlagbe.png",
+},
 ];
 
 export const educationData = [
