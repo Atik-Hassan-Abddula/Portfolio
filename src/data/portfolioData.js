@@ -197,7 +197,7 @@ export const projectsData = [
   githubUrl: "YOUR_MENTORLAGBE_GITHUB_REPOSITORY_URL",
   gradient: "from-blue-600 via-indigo-600 to-violet-700",
   badge: "Tuition Management",
-  screenshot: "/screenshots/mentorlagbe.png",
+  screenshot: "/images/projects/mentorlagbe.png",
 },
 ];
 
