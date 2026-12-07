@@ -1,279 +1,340 @@
+
 "use client";
 
-import { useEffect, useRef } from "react";
-import { ArrowUp } from "lucide-react";
-import {
-  FacebookIcon,
-  GithubIcon,
-  LinkedinIcon,
-  WhatsAppIcon,
-} from "@/components/Icons";
-import { personalInfo } from "@/data/portfolioData";
-import { scrollToSection } from "@/lib/scrollToSection";
+import { useRef } from "react";
 
-const FOOTER_LINKS = [
-  { label: "Home", href: "#hero" },
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Education", href: "#education" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
-];
+import {
+  FaGithub,
+  FaLinkedin,
+  FaFacebook,
+  FaWhatsapp,
+} from "react-icons/fa";
+
+const EMAIL = "atik508030@gmail.com";
 
 const SOCIAL_LINKS = [
-  { id: "github", label: "GitHub", Icon: GithubIcon },
-  { id: "linkedin", label: "LinkedIn", Icon: LinkedinIcon },
-  { id: "facebook", label: "Facebook", Icon: FacebookIcon },
-  { id: "whatsapp", label: "WhatsApp", Icon: WhatsAppIcon },
+  {
+    label: "GitHub",
+    url: "https://github.com/Atik-Hassan-Abddula",
+    Icon: FaGithub,
+  },
+  {
+    label: "LinkedIn",
+    url: "https://www.linkedin.com/in/atik-hassan-2932a844b/",
+    Icon: FaLinkedin,
+  },
+  {
+    label: "Facebook",
+    url: "YOUR_FACEBOOK_PROFILE_URL",
+    Icon: FaFacebook,
+  },
+  {
+    label: "WhatsApp",
+    url: "https://wa.me/YOUR_PHONE_NUMBER",
+    Icon: FaWhatsapp,
+  },
 ];
 
-// Only real, configured URLs become links. Placeholder values in the data
-// file are shown as labelled text so no link is ever invented.
-const isConfiguredUrl = (url) =>
-  typeof url === "string" &&
-  /^https?:\/\//i.test(url) &&
-  !/YOUR_|XXXXXXXXX/i.test(url);
-
-const LINK_CLASS =
-  "inline-flex py-1.5 text-[13px] text-slate-600 transition-colors duration-300 hover:text-blue-700 focus-visible:outline-none focus-visible:text-blue-700 dark:text-slate-400 dark:hover:text-blue-300 dark:focus-visible:text-blue-300";
-
-const UNDERLINE_CLASS =
-  "relative after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-blue-600 after:transition-all after:duration-300 hover:after:w-full focus-visible:after:w-full dark:after:bg-blue-400";
+const NAVIGATION_LINKS = [
+  { label: "Home", id: "hero" },
+  { label: "About", id: "about" },
+  { label: "Skills", id: "skills" },
+  { label: "Education", id: "education" },
+  { label: "Projects", id: "projects" },
+  { label: "Contact", id: "contact" },
+];
 
 export default function Footer() {
-  const yearRef = useRef(null);
+  const signatureRef = useRef(null);
 
-  // Next 16's Cache Components rejects reading `new Date()` during the
-  // prerender of a Client Component. Writing the year into the already
-  // rendered node on mount keeps it dynamic without a cascading re-render.
-  useEffect(() => {
-    if (yearRef.current) {
-      yearRef.current.textContent = String(new Date().getFullYear());
-    }
-  }, []);
+  // Smooth Navigation
+  const handleNavigation = (id) => {
+    const target = document.getElementById(id);
 
-  const handleLinkClick = (event, href) => {
-    event.preventDefault();
-    scrollToSection(href);
-  };
+    if (!target) return;
 
-  const scrollToTop = () => {
-    if (typeof window === "undefined") return;
     if (window.__lenis) {
-      window.__lenis.scrollTo(0, { duration: 1.2 });
+      window.__lenis.scrollTo(target, {
+        offset: 0,
+        duration: 1.2,
+      });
     } else {
-      window.scrollTo({
-        top: 0,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
       });
     }
   };
 
-  const email = personalInfo.email;
-  const socials = personalInfo.socials ?? {};
-  const name = personalInfo.name || "Atik Hassan";
+  // Signature Click Animation Only
+  const handleNameClick = () => {
+    const element = signatureRef.current;
+
+    if (!element) return;
+
+    element.classList.remove("signature-burst");
+
+    void element.offsetWidth;
+
+    element.classList.add("signature-burst");
+
+    window.setTimeout(() => {
+      element.classList.remove("signature-burst");
+    }, 1800);
+  };
+
+  // Back To Top
+  const handleBackToTop = () => {
+    if (window.__lenis) {
+      window.__lenis.scrollTo(0, {
+        duration: 1.4,
+      });
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    }
+  };
 
   return (
-    <footer
-      id="footer"
-      aria-label="Site footer"
-      className="relative isolate overflow-hidden border-t border-slate-200/80 bg-slate-50 text-slate-800 transition-colors duration-500 dark:border-white/[0.07] dark:bg-[#050b18] dark:text-slate-200"
-    >
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(59,130,246,0.5),rgba(139,92,246,0.32),transparent)]"
-      />
+    <footer className="relative overflow-hidden border-t border-slate-200 bg-slate-50 text-slate-900 transition-colors duration-500 dark:border-white/10 dark:bg-[#050816] dark:text-white">
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        {/* ---------- Editorial headline ---------- */}
-        <section className="footer-reveal border-b border-slate-200/80 pb-12 pt-16 sm:pb-14 sm:pt-20 lg:pb-16 lg:pt-24 dark:border-white/[0.08]">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-slate-500 dark:text-slate-500">
-            01 / Let&apos;s talk
-          </p>
+      {/* Background Effects */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
 
-          <h2 className="mt-7 font-extrabold uppercase leading-[0.92] tracking-[-0.045em] text-slate-900 dark:text-slate-50">
-            <span className="block whitespace-nowrap text-[clamp(1.45rem,6vw,5.5rem)]">
-              Let&apos;s Build
-            </span>
-            <span className="block whitespace-nowrap text-[clamp(1.45rem,6vw,5.5rem)]">
-              Something
-            </span>
-            <span className="block whitespace-nowrap text-[clamp(1.45rem,6vw,5.5rem)] text-blue-700 dark:text-blue-400">
-              Exceptional.
-            </span>
-          </h2>
+        <div className="absolute -left-40 top-10 h-80 w-80 rounded-full bg-blue-600/10 blur-[120px]" />
 
-          <div className="mt-9 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
-            <p className="max-w-md text-[13px] leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
-              Have an idea, a project, or an opportunity? Let&apos;s make it
-              happen.
-            </p>
+        <div className="absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-violet-600/10 blur-[140px]" />
 
-            <a
-              href="#contact"
-              onClick={(event) => handleLinkClick(event, "#contact")}
-              className={`group inline-flex shrink-0 items-center gap-2 self-start pb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-700 transition-colors duration-300 focus-visible:outline-none dark:text-blue-300 ${UNDERLINE_CLASS}`}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.035)_1px,transparent_1px)] bg-[size:60px_60px] dark:bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)]" />
+
+      </div>
+
+      <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-16 sm:px-6 sm:pt-20 md:px-10 lg:px-12 wide:px-20">
+
+        {/* Main Footer */}
+        <div className="grid grid-cols-1 gap-14 md:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+
+          {/* Brand Section */}
+          <div className="lg:col-span-2">
+
+            {/* Animated Signature */}
+            <button
+              ref={signatureRef}
+              type="button"
+              onClick={handleNameClick}
+              aria-label="Animate Atik Hassan signature"
+              className="signature-name group relative mb-6 inline-block border-0 bg-transparent p-2 text-left"
             >
-              Get in touch
-              <span
-                aria-hidden="true"
-                className="text-sm leading-none transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              >
-                ↗
+
+              {/* Animated Stars */}
+              <span className="signature-stars" aria-hidden="true">
+
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className={`signature-star signature-star-${i + 1}`}
+                  >
+                    {i % 2 === 0 ? "✦" : "✧"}
+                  </span>
+                ))}
+
               </span>
-            </a>
-          </div>
-        </section>
 
-        {/* ---------- Identity and editorial columns ---------- */}
-        <section
-          className="footer-reveal grid grid-cols-1 gap-11 border-b border-slate-200/80 py-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1.1fr] lg:gap-10 lg:py-14 dark:border-white/[0.08]"
-          style={{ animationDelay: "90ms" }}
-        >
-          {/* Brand identity */}
-          <div className="min-w-0">
-            <p className="text-lg font-extrabold uppercase tracking-[0.1em] text-slate-900 dark:text-white">
-              {name}
+              {/* Extra Sparkles */}
+              <span className="signature-spark signature-spark-one">
+                ✦
+              </span>
+
+              <span className="signature-spark signature-spark-two">
+                ✧
+              </span>
+
+              <span className="signature-spark signature-spark-three">
+                ✦
+              </span>
+
+              <span className="signature-spark signature-spark-four">
+                ✧
+              </span>
+
+              {/* Name */}
+              <span className="signature-text">
+                ATIK HASSAN
+                <span className="signature-dot">.</span>
+              </span>
+
+              {/* Light Sweep */}
+              <span
+                className="signature-light-sweep"
+                aria-hidden="true"
+              />
+
+            </button>
+
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-blue-600 dark:text-blue-400">
+              MERN STACK DEVELOPER
             </p>
-            <p className="mt-2 text-[13px] text-slate-600 dark:text-slate-400">
-              Full Stack Web Developer
+
+            <p className="max-w-md text-sm leading-7 text-slate-600 dark:text-slate-400">
+              Building modern, responsive, and user-focused web experiences.
+              Passionate about turning creative ideas into meaningful digital
+              products through clean code and thoughtful design.
             </p>
-            <p className="mt-6 border-l-2 border-blue-600/70 pl-3 text-[13px] italic leading-relaxed text-slate-500 dark:border-blue-400/60 dark:text-slate-500">
-              Learn. Build. Improve. Repeat.
-            </p>
+
+            {/* Availability */}
+            <div className="mt-7 inline-flex items-center gap-3 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-4 py-2 dark:border-emerald-400/20 dark:bg-emerald-400/[0.06]">
+
+              <span className="relative flex h-2.5 w-2.5">
+
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+
+              </span>
+
+              <span className="text-xs font-medium tracking-wide text-emerald-700 dark:text-emerald-300">
+                Available for opportunities
+              </span>
+
+            </div>
+
           </div>
 
-          {/* Explore */}
-          <nav aria-label="Footer navigation" className="min-w-0">
-            <span
-              aria-hidden="true"
-              className="mb-4 block h-px w-8 bg-blue-600 dark:bg-blue-400"
-            />
-            <h3 className="text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-slate-500">
+          {/* Navigation */}
+          <div>
+
+            <h3 className="mb-7 text-sm font-bold uppercase tracking-[0.2em] text-slate-900 dark:text-white">
               Explore
             </h3>
-            <ul className="mt-3 flex flex-col">
-              {FOOTER_LINKS.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={(event) => handleLinkClick(event, link.href)}
-                    className={`${LINK_CLASS} ${UNDERLINE_CLASS}`}
+
+            <ul className="space-y-4">
+
+              {NAVIGATION_LINKS.map((link) => (
+                <li key={link.id}>
+
+                  <button
+                    type="button"
+                    onClick={() => handleNavigation(link.id)}
+                    className="group flex items-center gap-2 text-sm text-slate-600 transition-colors duration-300 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
                   >
+                    <span className="h-px w-0 bg-blue-400 transition-all duration-300 group-hover:w-4" />
+
                     {link.label}
-                  </a>
+                  </button>
+
                 </li>
               ))}
-            </ul>
-          </nav>
 
-          {/* Connect */}
-          <div className="min-w-0">
-            <span
-              aria-hidden="true"
-              className="mb-4 block h-px w-8 bg-blue-600 dark:bg-blue-400"
-            />
-            <h3 className="text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-slate-500">
+            </ul>
+
+          </div>
+
+          {/* Connect Section */}
+          <div>
+
+            <h3 className="mb-7 text-sm font-bold uppercase tracking-[0.2em] text-slate-900 dark:text-white">
               Connect
             </h3>
-            <ul className="mt-3 flex flex-col">
-              {SOCIAL_LINKS.map(({ id, label, Icon }) => {
-                const href = socials[id];
-                const configured = isConfiguredUrl(href);
-                const content = (
-                  <>
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{label}</span>
-                  </>
-                );
 
-                return (
-                  <li key={id}>
-                    {configured ? (
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${label} profile (opens in new tab)`}
-                        className={`${LINK_CLASS} ${UNDERLINE_CLASS} items-center gap-2`}
-                      >
-                        {content}
-                      </a>
-                    ) : (
-                      <span
-                        className="inline-flex cursor-default items-center gap-2 py-1.5 text-[13px] text-slate-400 opacity-70 dark:text-slate-600"
-                        title={`${label} link coming soon`}
-                        aria-label={`${label} link coming soon`}
-                      >
-                        {content}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+            <p className="mb-6 text-sm leading-6 text-slate-600 dark:text-slate-400">
+              Have a project in mind? Let&apos;s connect and create something
+              meaningful together.
+            </p>
 
-          {/* Contact */}
-          <div className="min-w-0">
-            <span
-              aria-hidden="true"
-              className="mb-4 block h-px w-8 bg-blue-600 dark:bg-blue-400"
-            />
-            <h3 className="text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-slate-500">
-              Contact
-            </h3>
-            {email ? (
-              <a
-                href={`mailto:${email}`}
-                className={`group mt-4 inline-flex max-w-full items-start gap-2 break-all text-[13px] text-slate-700 transition-colors duration-300 hover:text-blue-700 focus-visible:outline-none focus-visible:text-blue-700 dark:text-slate-300 dark:hover:text-blue-300 ${UNDERLINE_CLASS}`}
-              >
-                <span className="break-all">{email}</span>
-                <span
-                  aria-hidden="true"
-                  className="mt-px shrink-0 text-[11px] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                >
-                  ↗
-                </span>
-              </a>
-            ) : null}
-          </div>
-        </section>
-
-        {/* ---------- Bottom signature ---------- */}
-        <div className="flex flex-col gap-4 py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-          <p className="text-[11px] text-slate-500 dark:text-slate-500">
-            ©{" "}
-            <span
-              ref={yearRef}
-              className="inline-block min-w-[2.2rem] tabular-nums"
+            {/* Email */}
+            <a
+              href={`mailto:${EMAIL}`}
+              className="group mb-7 inline-flex items-center gap-2 break-all text-sm text-blue-600 transition-colors duration-300 hover:text-slate-900 dark:text-blue-300 dark:hover:text-white"
             >
-              {""}
-            </span>{" "}
-            <span className="text-slate-700 dark:text-slate-300">{name}</span>.
-            All rights reserved.
+              {EMAIL}
+
+              <span className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1">
+                ↗
+              </span>
+
+            </a>
+
+            {/* Social Media Icons */}
+            <div className="flex flex-wrap items-center gap-3">
+
+              {SOCIAL_LINKS.map(({ label, url, Icon }) => (
+
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className="group flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all duration-500 hover:-translate-y-1.5 hover:border-blue-500/50 hover:bg-blue-500/10 hover:text-blue-600 hover:shadow-[0_0_20px_rgba(22,139,255,0.2)] dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-blue-400/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
+                >
+
+                  <Icon className="h-5 w-5 transition-transform duration-500 group-hover:scale-125" />
+
+                </a>
+
+              ))}
+
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* Divider */}
+        <div className="my-14 h-px w-full bg-gradient-to-r from-transparent via-blue-500/30 to-transparent dark:via-blue-400/30" />
+
+        {/* Bottom Footer */}
+        <div className="flex flex-col items-center justify-between gap-6 text-center sm:flex-row sm:text-left">
+
+          <p className="text-xs leading-6 text-slate-500">
+
+            {/* © {new Date().getFullYear()}{" "} */}
+
+            <span className="font-semibold text-slate-700 dark:text-slate-300">
+             © ATIK HASSAN
+            </span>
+
+            . All rights reserved 2026 .
+
           </p>
 
-          <p className="text-[11px] text-slate-500 dark:text-slate-500">
-            Designed &amp; Developed with care.
+          <p className="text-xs tracking-wide text-slate-500">
+
+            Designed with{" "}
+
+            <span className="text-blue-600 dark:text-blue-400">
+              creativity
+            </span>
+
+            {" "}and built with{" "}
+
+            <span className="text-blue-600 dark:text-blue-400">
+              passion
+            </span>.
+
           </p>
 
+          {/* Back To Top */}
           <button
             type="button"
-            onClick={scrollToTop}
+            onClick={handleBackToTop}
             aria-label="Back to top"
-            className={`group inline-flex shrink-0 items-center gap-2 self-start pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 transition-colors duration-300 hover:text-blue-700 focus-visible:outline-none dark:text-slate-500 dark:hover:text-blue-300 ${UNDERLINE_CLASS}`}
+            className="group flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/50 hover:bg-blue-500/10 hover:text-blue-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-blue-400/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
           >
-            Back to top
-            <ArrowUp
-              aria-hidden="true"
-              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5"
-            />
+
+            <span className="text-xl transition-transform duration-300 group-hover:-translate-y-1">
+              ↑
+            </span>
+
           </button>
+
         </div>
+
       </div>
+
     </footer>
   );
 }

@@ -1,226 +1,246 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import {
+  ArrowUpRight,
   ExternalLink,
   Eye,
   Lock,
-  ChevronRight,
-  CheckCircle2,
 } from "lucide-react";
 import { GithubIcon } from "@/components/Icons";
 import { TechIcon } from "@/components/TechIcons";
+import ProjectScreenshot from "@/components/ProjectScreenshot";
+import { isValidHttpUrl } from "@/lib/urls";
 
 /**
- * ProjectCard — horizontal split showcase card.
+ * ProjectCard — premium vertical case-study card.
  *
- * Image (≈40%) on the left, details (≈60%) on the right, joined by a
- * consistent 28px gap inside 24px of card padding. Both halves animate
- * in with a subtle slide-fade the first time the card enters the
- * viewport — image from the left, details from the right, firing once
- * via a single IntersectionObserver per card. Consecutive cards carry
- * a consistent 110ms stagger. Under prefers-reduced-motion the halves
- * render statically at full opacity (CSS media query — no JS needed).
+ * The whole screenshot is a button that opens the existing ProjectModal.
+ * Live/GitHub buttons are rendered only for real absolute URLs, so data
+ * placeholders can never become broken links. The card fills its grid track
+ * and keeps the footer actions aligned across equal-height rows.
  *
- * From tablet up the card is also a `project-stack-item`: Projects.jsx
- * renders these as direct children of one tall stack, where CSS makes
- * each card sticky with a slightly deeper top offset. No scroll
- * listeners and no transforms are involved in the stacking itself.
- *
- * Props:
- *   project  — from portfolioData.js
- *   index    — card position (0-based)
- *   onViewCaseStudy — callback to open the modal
+ * An IntersectionObserver toggles `data-in-view` on the card itself, which
+ * drives the scroll-triggered electric border in CSS. It writes only a DOM
+ * attribute (no React re-render) and supports scrolling in both directions.
  */
-export default function ProjectCard({ project, index = 0, onViewCaseStudy }) {
+export default function ProjectCard({
+  project,
+  index = 0,
+  isFront = true,
+  isStacked = false,
+  onBringForward,
+  onViewCaseStudy,
+}) {
   const cardRef = useRef(null);
-  const projectNumber = String(index + 1).padStart(2, "0");
-  const stagger = `${(index * 0.11).toFixed(2)}s`;
 
-  // Fire exactly once per card when it enters the viewport — the halves get
-  // .is-inview on their elements directly (no React state, no re-render).
   useEffect(() => {
-    const el = cardRef.current;
-    if (!el) return undefined;
-    const halves = el.querySelectorAll(".split-col");
-    const show = () => {
-      halves.forEach((half) => half.classList.add("is-inview"));
-    };
+    const node = cardRef.current;
+    if (!node) return undefined;
+
+    const deckItem = node.closest(".project-deck__item");
+
     if (typeof IntersectionObserver === "undefined") {
-      show();
+      node.dataset.inView = "true";
+      if (deckItem) deckItem.dataset.inView = "true";
       return undefined;
     }
-    const io = new IntersectionObserver(
+
+    const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            show();
-            io.disconnect();
-            break;
-          }
+          const inView = entry.isIntersecting ? "true" : "false";
+          node.dataset.inView = inView;
+          // The deck item drives the alternating horizontal entrance; keeping
+          // the flag there lets CSS animate the whole card as one unit.
+          if (deckItem) deckItem.dataset.inView = inView;
         }
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.15 }
+      { threshold: 0.15 }
     );
-    io.observe(el);
-    return () => io.disconnect();
+
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
+
+  const projectNumber = String(index + 1).padStart(2, "0");
+  const liveUrl = isValidHttpUrl(project.liveUrl) ? project.liveUrl : null;
+  const githubUrl = isValidHttpUrl(project.githubUrl) ? project.githubUrl : null;
+  const domain = liveUrl
+    ? liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
+    : "localhost:3000";
 
   return (
     <article
       ref={cardRef}
-      className="project-stack-item group relative grid h-full min-w-0 grid-cols-1 gap-6 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_24px_54px_-28px_rgba(15,23,42,0.35),inset_0_1px_0_0_rgba(255,255,255,0.85)] transition-[background-color,border-color,box-shadow] duration-500 hover:border-indigo-300 hover:shadow-[0_28px_64px_-30px_rgba(15,23,42,0.4),0_0_54px_-18px_rgba(99,102,241,0.28),inset_0_1px_0_0_rgba(255,255,255,0.9)] dark:border-white/[0.07] dark:bg-[#0b1226] dark:shadow-[0_24px_54px_-22px_rgba(2,6,23,0.9),inset_0_1px_0_0_rgba(255,255,255,0.05)] dark:hover:border-indigo-400/25 dark:hover:shadow-[0_28px_64px_-22px_rgba(2,6,23,0.95),0_0_54px_-16px_rgba(99,102,241,0.35),inset_0_1px_0_0_rgba(255,255,255,0.08)] sm:p-6 md:min-h-[21rem] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-7 lg:min-h-[22.5rem]"
-      style={{ "--stack-offset": `${index * 12}px`, zIndex: 10 + index }}
+      onClick={isStacked && !isFront && onBringForward ? () => onBringForward() : undefined}
+      className={`project-card group relative isolate flex h-full w-full max-w-none flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,border-color,box-shadow] duration-500 motion-reduce:transform-none motion-reduce:transition-none dark:bg-[#070d1f] ${
+        isStacked && isFront
+          ? "border-sky-500/45 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35),0_0_40px_-16px_rgba(22,139,255,0.25),inset_0_1px_0_0_rgba(255,255,255,0.6)] dark:border-[#168bff]/45 dark:shadow-[0_34px_84px_-24px_rgba(2,6,23,1),0_0_46px_-14px_rgba(22,139,255,0.4),inset_0_1px_0_0_rgba(141,231,255,0.14)]"
+          : "border-slate-200 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.35)] hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-[0_26px_60px_-30px_rgba(15,23,42,0.4),0_0_34px_-16px_rgba(22,139,255,0.25)] dark:border-white/10 dark:shadow-[0_24px_60px_-30px_rgba(2,6,23,0.95),inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:border-[#168bff]/35 dark:hover:shadow-[0_32px_76px_-28px_rgba(2,6,23,1),0_0_40px_-16px_rgba(22,139,255,0.3)]"
+      }`}
     >
-      {/* ═══════════════════════════════════════════
-          IMAGE — ≈40% · enters from the left
-          ═══════════════════════════════════════════ */}
+      {/* Ambient blue/violet wash */}
       <div
-        className="split-col split-col--image relative min-h-[13.5rem] min-w-0 sm:min-h-[16.5rem] md:min-h-0"
-        style={{ "--split-delay": stagger }}
-      >
-        <div className="relative flex h-full min-h-[inherit] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-[0_16px_40px_-22px_rgba(15,23,42,0.28)] transition-shadow duration-500 group-hover:shadow-[0_20px_48px_-22px_rgba(15,23,42,0.35),0_0_30px_-12px_rgba(99,102,241,0.25)] dark:border-white/[0.08] dark:bg-[#101a33] dark:shadow-[0_16px_40px_-16px_rgba(2,6,23,0.8)] dark:group-hover:shadow-[0_20px_48px_-16px_rgba(2,6,23,0.9),0_0_30px_-10px_rgba(99,102,241,0.3)]">
-          {/* Slim browser chrome */}
-          <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/[0.06] dark:bg-[#0d1528]">
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-red-400/75" />
-              <span className="h-2 w-2 rounded-full bg-yellow-400/75" />
-              <span className="h-2 w-2 rounded-full bg-green-400/75" />
-            </div>
-            <div className="ml-2 flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-white/80 px-2.5 py-1 dark:bg-white/[0.05]">
-              <Lock className="h-2.5 w-2.5 shrink-0 text-emerald-600 dark:text-emerald-400/80" strokeWidth={2.5} />
-              <span className="truncate font-mono text-[9px] tracking-wide text-slate-500 dark:text-slate-400">
-                {project.liveUrl
-                  ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
-                  : "localhost:3000"}
-              </span>
-            </div>
-          </div>
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(56,189,248,0.12),transparent_42%),radial-gradient(circle_at_85%_100%,rgba(139,92,246,0.12),transparent_45%)] opacity-40 dark:opacity-80"
+      />
 
-          {/* Screenshot — fills remaining height, never stretched */}
-          <div className="relative min-h-0 flex-1 overflow-hidden">
-            <Image
-              src={project.screenshot}
-              alt={`${project.title} website screenshot`}
-              fill
-              sizes="(min-width: 768px) 40vw, 100vw"
-              className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none"
-            />
-            {/* Ambient hover tint */}
-            <div
+      {/* Electric top edge appears on hover */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-30 h-px bg-gradient-to-r from-transparent via-sky-400/35 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+      />
+
+      {/* ===== Preview ===== */}
+      <div className="project-card__preview relative">
+        {/* Slim browser chrome */}
+        <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-100 px-3.5 py-2.5 dark:border-white/[0.07] dark:bg-[#0a1227]/95">
+          <div aria-hidden="true" className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-rose-400/80" />
+            <span className="h-2 w-2 rounded-full bg-amber-300/80" />
+            <span className="h-2 w-2 rounded-full bg-emerald-400/80" />
+          </div>
+          <div className="ml-2 flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 dark:border-white/[0.05] dark:bg-black/25">
+            <Lock
+              className="h-2.5 w-2.5 shrink-0 text-emerald-500 dark:text-emerald-400/80"
+              strokeWidth={2.5}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-indigo-600/25 via-transparent to-sky-400/15 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
             />
+            <span className="truncate font-mono text-[9px] tracking-wide text-slate-500 dark:text-slate-400">
+              {domain}
+            </span>
           </div>
         </div>
-      </div>
 
-      {/* ═══════════════════════════════════════════
-          DETAILS — ≈60% · enters from the right
-          ═══════════════════════════════════════════ */}
-      <div
-        className="split-col split-col--details relative flex min-w-0 flex-col justify-center py-1 md:py-0"
-        style={{ "--split-delay": `calc(${stagger} + 0.04s)` }}
-      >
-        {/* Ghost watermark number */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-1 top-0 select-none font-mono text-5xl font-black leading-none text-slate-900/[0.06] lg:text-6xl dark:text-white/[0.05]"
-        >
-          {projectNumber}
-        </span>
+        <div className="project-card__media relative aspect-[16/10] overflow-hidden">
+          <ProjectScreenshot
+            project={project}
+            sizes="(min-width: 1280px) 30vw, (min-width: 768px) 46vw, 100vw"
+            imageClassName="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transform-none"
+          />
 
-        {/* Case study label + badge */}
-        <div className="relative flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-sky-600 dark:text-sky-400/80">
-            Project / {projectNumber}
-          </span>
+          {/* Readability + hover tint */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white via-white/15 to-transparent dark:from-[#050a18] dark:via-[#050a18]/15"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-indigo-600/25 via-transparent to-sky-400/15 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          />
+
+          {/* Existing data badge — only rendered when the project has one */}
           {project.badge && (
-            <span className="rounded-full border border-indigo-300/70 bg-indigo-50 px-2.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-indigo-700 dark:border-indigo-400/25 dark:bg-indigo-400/10 dark:text-indigo-300">
+            <span className="pointer-events-none absolute left-3 top-3 z-20 inline-flex items-center rounded-full border border-slate-200 bg-white/85 px-2.5 py-1 font-mono text-[8px] font-semibold uppercase tracking-[0.18em] text-sky-700 backdrop-blur-md dark:border-white/10 dark:bg-black/55 dark:text-sky-200">
               {project.badge}
             </span>
           )}
-        </div>
 
-        {/* Title + subtitle */}
-        <h3 className="relative mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
-          {project.title}
-          {project.subtitle && (
-            <span className="mt-0.5 block font-mono text-[10px] font-medium tracking-wide text-violet-700 sm:text-[11px] dark:text-violet-300/80">
-              {project.subtitle}
-            </span>
+          {/* Persistent external-link cue */}
+          <span className="pointer-events-none absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/85 text-sky-700 backdrop-blur-md transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none dark:border-white/10 dark:bg-black/45 dark:text-sky-200">
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+
+          <span className="pointer-events-none absolute bottom-3 left-4 z-20 font-mono text-[9px] font-semibold uppercase tracking-[0.3em] text-slate-500 dark:text-white/55">
+            Project {projectNumber}
+          </span>
+
+          {/* The screenshot brings a background deck card forward first, or opens the case study when in front */}
+          {onViewCaseStudy && (
+            <button
+              type="button"
+              onClick={(event) => {
+                if (!isFront && onBringForward) {
+                  event.stopPropagation();
+                  onBringForward();
+                  return;
+                }
+                onViewCaseStudy(project);
+              }}
+              aria-label={
+                isFront
+                  ? `Open ${project.title} case study`
+                  : `Bring ${project.title} card forward`
+              }
+              className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400/80"
+            />
           )}
+        </div>
+      </div>
+
+      {/* ===== Details ===== */}
+      <div className="project-card__details relative flex flex-1 flex-col p-4 sm:p-6">
+        <h3 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+          {project.title}
         </h3>
 
-        {/* Description */}
-        <p className="relative mt-2.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+        {project.subtitle && (
+          <p className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-sky-700/80 dark:text-sky-300/80">
+            {project.subtitle}
+          </p>
+        )}
+
+        <p className="mt-3 line-clamp-3 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
           {project.description}
         </p>
 
-        {/* Key features */}
-        {project.features && project.features.length > 0 && (
-          <ul className="relative mt-2.5 hidden gap-x-4 gap-y-1 sm:grid sm:grid-cols-2">
-            {project.features.slice(0, 4).map((feature) => (
-              <li
-                key={feature}
-                className="flex items-start gap-1.5 text-[10px] leading-snug text-slate-600 dark:text-slate-400"
-              >
-                <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-sky-600 dark:text-sky-400/80" strokeWidth={2} />
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
         {/* Technology stack */}
-        <div className="relative mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-4 flex flex-wrap gap-1.5">
           {(project.technologies || []).map((tech) => (
             <span
               key={tech}
-              className="inline-flex h-6 items-center gap-1.5 rounded-md border border-sky-200 bg-sky-50 px-2 font-mono text-[9px] font-medium leading-none text-sky-700 dark:border-sky-400/20 dark:bg-sky-400/[0.07] dark:text-sky-300/90"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100 px-2 py-1 font-mono text-[9px] font-medium text-slate-700 dark:border-white/[0.08] dark:bg-white/[0.035] dark:text-slate-300"
             >
-              <TechIcon tech={tech} className="h-3 w-3 shrink-0" />
+              <TechIcon
+                tech={tech}
+                className="h-3 w-3 shrink-0 text-sky-600/80 dark:text-sky-300/80"
+              />
               {tech}
             </span>
           ))}
         </div>
 
-        {/* Actions */}
-        <div className="relative mt-4 flex flex-wrap items-center gap-2">
-          {project.liveUrl && (
+        {/* Actions — pushed to the bottom so every card row aligns */}
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+          {liveUrl && (
             <a
-              href={project.liveUrl}
+              href={liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-600 px-4 py-2 text-[11px] font-semibold text-white shadow-md shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 active:translate-y-0 sm:text-xs"
+              className="group/link inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-600 px-4 py-2 text-[11px] font-semibold text-white shadow-[0_12px_30px_-14px_rgba(99,102,241,0.8)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-14px_rgba(99,102,241,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 active:translate-y-0 motion-reduce:transform-none sm:text-xs"
             >
-              <ExternalLink className="h-3.5 w-3.5" strokeWidth={2} />
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Live Demo</span>
+              <ArrowUpRight
+                className="h-3 w-3 transition-transform duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 motion-reduce:transform-none"
+                aria-hidden="true"
+              />
             </a>
           )}
 
-          {project.githubUrl && (
+          {githubUrl && (
             <a
-              href={project.githubUrl}
+              href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-[11px] font-semibold text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:translate-y-0 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-white/[0.22] dark:hover:bg-white/[0.09] dark:focus-visible:ring-sky-400 sm:text-xs"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-[11px] font-semibold text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:translate-y-0 motion-reduce:transform-none sm:text-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/20 dark:hover:bg-white/[0.08]"
             >
-              <GithubIcon className="h-3.5 w-3.5" />
+              <GithubIcon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>GitHub</span>
             </a>
           )}
 
-          <button
-            type="button"
-            onClick={() => onViewCaseStudy?.(project)}
-            className="group/cs inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-violet-700 transition-all duration-200 hover:bg-violet-100 hover:text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-violet-300/90 dark:hover:bg-violet-400/10 dark:hover:text-violet-200 dark:focus-visible:ring-violet-400 sm:text-xs"
-          >
-            <Eye className="h-3.5 w-3.5" strokeWidth={2} />
-            <span>Case Study</span>
-            <ChevronRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/cs:translate-x-0.5" strokeWidth={2} />
-          </button>
+          {onViewCaseStudy && (
+            <button
+              type="button"
+              onClick={() => onViewCaseStudy(project)}
+              className="ml-auto inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-semibold text-violet-600 transition-colors duration-200 hover:bg-violet-500/10 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:text-xs dark:text-violet-300 dark:hover:bg-violet-400/10 dark:hover:text-violet-200"
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Case Study</span>
+            </button>
+          )}
         </div>
       </div>
     </article>

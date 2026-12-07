@@ -75,13 +75,13 @@ const MILESTONES = [
 function MilestoneNode({ item }) {
   const Icon = item.Icon;
   return (
-    <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-sky-400/60 bg-white shadow-[0_0_0_4px_rgba(56,189,248,0.08),0_0_18px_-4px_rgba(56,189,248,0.7)] transition-all duration-300 group-hover:border-violet-400/80 group-hover:shadow-[0_0_0_5px_rgba(139,92,246,0.1),0_0_22px_-3px_rgba(139,92,246,0.8)] motion-reduce:transition-none dark:border-sky-300/50 dark:bg-[#0a1024] dark:shadow-[0_0_0_4px_rgba(56,189,248,0.09),0_0_20px_-4px_rgba(56,189,248,0.75)]">
+    <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#168bff]/55 bg-white shadow-[0_0_0_4px_rgba(22,139,255,0.09),0_0_20px_-4px_rgba(22,139,255,0.65)] transition-all duration-300 group-hover:border-[#8de7ff]/80 group-hover:shadow-[0_0_0_5px_rgba(22,139,255,0.14),0_0_24px_-3px_rgba(141,231,255,0.75)] motion-reduce:transition-none dark:border-[#168bff]/50 dark:bg-[#070f24] dark:shadow-[0_0_0_4px_rgba(22,139,255,0.12),0_0_22px_-4px_rgba(22,139,255,0.7)]">
       <span
         aria-hidden="true"
-        className="absolute inset-[3px] rounded-full bg-gradient-to-br from-sky-400/15 to-violet-500/15"
+        className="absolute inset-[3px] rounded-full bg-gradient-to-br from-sky-400/20 to-indigo-500/15"
       />
       <Icon
-        className="relative h-[18px] w-[18px] text-sky-600 transition-colors duration-300 group-hover:text-violet-600 motion-reduce:transition-none dark:text-sky-200 dark:group-hover:text-violet-200"
+        className="relative h-[18px] w-[18px] text-sky-600 transition-colors duration-300 group-hover:text-sky-500 motion-reduce:transition-none dark:text-[#8de7ff] dark:group-hover:text-white"
         strokeWidth={1.8}
         aria-hidden="true"
       />
@@ -92,16 +92,16 @@ function MilestoneNode({ item }) {
 function MilestonePanel({ item }) {
   const isLevel = item.label === "Level";
   return (
-    <div className="rounded-xl border border-slate-200/80 bg-white/70 px-4 py-3.5 shadow-[0_14px_34px_-24px_rgba(15,23,42,0.45)] backdrop-blur-sm transition-all duration-300 group-hover:border-sky-400/50 group-hover:bg-white group-hover:shadow-[0_18px_38px_-22px_rgba(56,189,248,0.45)] motion-reduce:transition-none dark:border-white/[0.08] dark:bg-white/[0.03] dark:shadow-[0_18px_40px_-24px_rgba(2,6,23,0.95)] dark:group-hover:border-sky-300/35 dark:group-hover:bg-white/[0.055]">
-      <div className="flex items-start justify-between gap-3">
-        <span className="font-mono text-2xl font-black leading-none tracking-tight text-sky-500/25 dark:text-sky-300/25">
+    <div className="rounded-xl border border-slate-200/80 bg-white/75 px-4 py-3.5 shadow-[0_14px_34px_-24px_rgba(15,23,42,0.45)] backdrop-blur-md transition-all duration-300 group-hover:border-[#168bff]/50 group-hover:bg-white group-hover:shadow-[0_18px_38px_-20px_rgba(22,139,255,0.38)] motion-reduce:transition-none dark:border-[#168bff]/20 dark:bg-[#070e21]/80 dark:shadow-[0_18px_40px_-24px_rgba(2,6,23,0.95),inset_0_1px_0_rgba(141,231,255,0.06)] dark:group-hover:border-[#168bff]/50 dark:group-hover:bg-[#09132b]/90 dark:group-hover:shadow-[0_20px_44px_-20px_rgba(22,139,255,0.35)]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-2xl font-black leading-none tracking-tight text-sky-500/30 dark:text-sky-300/30">
           {item.num}
         </span>
         <span
-          className={`shrink-0 rounded-full border px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] ${
+          className={`shrink-0 rounded-full border px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] ${
             isLevel
               ? "border-violet-500/25 bg-violet-500/[0.08] text-violet-700 dark:border-violet-400/25 dark:bg-violet-400/[0.09] dark:text-violet-300"
-              : "border-sky-500/25 bg-sky-500/[0.08] text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/[0.09] dark:text-sky-300"
+              : "border-sky-500/25 bg-sky-500/[0.08] text-sky-700 dark:border-[#168bff]/30 dark:bg-[#168bff]/[0.1] dark:text-[#8de7ff]"
           }`}
         >
           {item.label}: {item.value}
@@ -127,7 +127,7 @@ export default function Education() {
         <div className="absolute -right-40 bottom-1/4 h-80 w-80 rounded-full bg-violet-500/[0.07] blur-[120px]" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-12 wide:px-20">
         {/* ===== Section header ===== */}
         <Reveal y={14} className="mx-auto mb-10 max-w-2xl space-y-3 text-center sm:mb-14">
           <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/25 bg-sky-500/[0.08] px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-sky-600 dark:border-sky-400/25 dark:bg-sky-400/[0.08] dark:text-sky-300">
@@ -214,8 +214,10 @@ export default function Education() {
                       <MilestoneNode item={item} />
                     </span>
                     <div
-                      className={`absolute top-0 w-[38%] -translate-y-1/2 ${
-                        item.side === "left" ? "left-[8%]" : "right-[8%]"
+                      className={`absolute top-0 w-[43%] -translate-y-1/2 lg:w-[38%] ${
+                        item.side === "left"
+                          ? "left-[3%] lg:left-[8%]"
+                          : "right-[3%] lg:right-[8%]"
                       }`}
                     >
                       <MilestonePanel item={item} />

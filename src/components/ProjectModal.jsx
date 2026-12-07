@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useCallback } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import {
   X,
@@ -11,6 +10,8 @@ import {
   Globe,
 } from "lucide-react";
 import { GithubIcon } from "@/components/Icons";
+import ProjectScreenshot from "@/components/ProjectScreenshot";
+import { isValidHttpUrl } from "@/lib/urls";
 
 const backdropVariants = {
   hidden: { opacity: 0 },
@@ -43,6 +44,10 @@ const panelVariants = {
  */
 export default function ProjectModal({ project, onClose, index = 0 }) {
   const isOpen = Boolean(project);
+  const liveUrl = isValidHttpUrl(project?.liveUrl) ? project.liveUrl : null;
+  const githubUrl = isValidHttpUrl(project?.githubUrl)
+    ? project.githubUrl
+    : null;
 
   /* Escape key handler */
   const handleKey = useCallback(
@@ -128,8 +133,8 @@ export default function ProjectModal({ project, onClose, index = 0 }) {
                   <div className="ml-2 flex flex-1 items-center gap-1.5 rounded-md bg-slate-100/80 px-2.5 py-1 dark:bg-slate-800/60">
                     <Lock className="h-3 w-3 shrink-0 text-green-500/70 dark:text-green-400/60" />
                     <span className="truncate font-mono text-[10px] text-slate-400 dark:text-slate-500">
-                      {project.liveUrl
-                        ? project.liveUrl
+                      {liveUrl
+                        ? liveUrl
                             .replace(/^https?:\/\//, "")
                             .replace(/\/$/, "")
                         : "localhost:3000"}
@@ -137,12 +142,11 @@ export default function ProjectModal({ project, onClose, index = 0 }) {
                   </div>
                 </div>
                 <div className="relative aspect-[16/9] overflow-hidden">
-                  <Image
-                    src={project.screenshot}
-                    alt={`${project.title} full preview`}
-                    fill
+                  <ProjectScreenshot
+                    key={project.id}
+                    project={project}
                     sizes="(min-width: 768px) 80vw, 95vw"
-                    className="object-cover object-top"
+                    imageClassName="object-cover object-top"
                     priority
                   />
                 </div>
@@ -216,9 +220,9 @@ export default function ProjectModal({ project, onClose, index = 0 }) {
 
                 {/* Action buttons */}
                 <div className="flex flex-wrap items-center gap-3 border-t border-slate-200/70 pt-5 dark:border-slate-700/50">
-                  {project.liveUrl && (
+                  {liveUrl && (
                     <a
-                      href={project.liveUrl}
+                      href={liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-500/30 active:translate-y-0"
@@ -227,9 +231,9 @@ export default function ProjectModal({ project, onClose, index = 0 }) {
                       Visit Live Site
                     </a>
                   )}
-                  {project.githubUrl && (
+                  {githubUrl && (
                     <a
-                      href={project.githubUrl}
+                      href={githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-400 active:translate-y-0 dark:border-slate-600 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:border-slate-500"

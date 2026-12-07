@@ -13,9 +13,10 @@ export default function SmoothScroll({ children }) {
     }
 
     // One instance, tuned for a fluid, weighty-but-responsive feel.
+    // `lerp` is frame-rate independent damping (Lenis default 0.1), which
+    // removes the fixed-duration lag of the previous duration/easing pair.
     const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.1,
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,

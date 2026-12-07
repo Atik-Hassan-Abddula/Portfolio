@@ -16,12 +16,12 @@ export const personalInfo = {
   ],
 
   status: "Available for new opportunities",
-  location: "Gazipur, Kalakair, Bangladesh",
+  location: "Gazipur, Bangladesh",
   email: "atik508030@gmail.com",
 
   socials: {
     github: "https://github.com/Atik-Hassan-Abddula",
-    linkedin: "https://www.linkedin.com/in/atik-hassan-687022440/",
+    linkedin: "https://www.linkedin.com/in/atik-hassan-2932a844b/",
     // TODO: replace with your real Facebook profile URL
     facebook: "https://www.facebook.com/atik.hasan.218336",
     // TODO: replace with your real WhatsApp link, e.g. https://wa.me/8801XXXXXXXXX
@@ -194,7 +194,7 @@ export const projectsData = [
     "Subscription plans with Stripe payment integration",
   ],
   liveUrl: "https://mentor-teal-nine.vercel.app/",
-  githubUrl: "YOUR_MENTORLAGBE_GITHUB_REPOSITORY_URL",
+  githubUrl: "https://github.com/Atik-Hassan-Abddula/mentorlagbe-client",
   gradient: "from-blue-600 via-indigo-600 to-violet-700",
   badge: "Tuition Management",
   screenshot: "/images/projects/mentorlagbe.png",

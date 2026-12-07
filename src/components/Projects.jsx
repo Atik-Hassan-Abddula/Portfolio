@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { FolderGit2, ArrowUpRight } from "lucide-react";
+import { FolderGit2, ArrowUpRight, Layers } from "lucide-react";
 import ProjectCard from "@/components/ProjectCard";
 import ProjectModal from "@/components/ProjectModal";
 import { projectsData, personalInfo } from "@/data/portfolioData";
@@ -9,19 +9,17 @@ import { GithubIcon } from "@/components/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 
 /**
- * Projects — horizontal split cards in an overlapping sticky stack.
+ * Projects — vertical overlapping card stack.
  *
- * From 768px up each card is a direct child of one tall `.project-stack`
- * and is pinned with position: sticky, using a slightly deeper top offset
- * per card. As the next card scrolls up it covers the previous one while
- * leaving a thin top strip visible, then the whole stack releases into
- * normal flow. Below 768px the cards fall back to a plain vertical list.
- * No scroll listeners, transforms, or duplicate Lenis instances are used
- * for the effect — only CSS sticky positioning.
+ * Every card is preserved (content, links, modal). On laptop/desktop each
+ * card sticks under the navbar while the next one slides over it, so the
+ * stack reads as a layered 3D deck with a thin edge of each previous card
+ * still visible. Touch devices simply scroll: no information needs hover.
  */
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const handleOpenCaseStudy = useCallback((project) => {
     const idx = projectsData.findIndex((p) => p.id === project.id);
@@ -33,23 +31,47 @@ export default function Projects() {
     setSelectedProject(null);
   }, []);
 
+  // The stack bar is quick navigation: scroll the chosen card to the top.
+  const focusProject = useCallback((index) => {
+    setActiveIndex(index);
+    const project = projectsData[index];
+    if (!project) return;
+
+    const element = document.getElementById(`project-${project.id}`);
+    if (!element) return;
+
+    if (window.__lenis) {
+      window.__lenis.scrollTo(element, { offset: -96 });
+      return;
+    }
+
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    element.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      block: "start",
+    });
+  }, []);
+
   return (
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative scroll-mt-20 overflow-x-clip bg-white py-12 text-slate-900 transition-colors duration-500 dark:bg-[#0b1120] dark:text-white sm:py-16 lg:py-20"
+      className="relative overflow-x-clip bg-white py-12 text-slate-900 transition-colors duration-500 dark:bg-[#050814] dark:text-white sm:py-16 lg:py-20"
     >
-      {/* Ambient Purple / Blue / Pink Glows */}
+      {/* Ambient Electric Blue / Indigo Glows */}
       <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
-        <div className="absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-purple-500/10 blur-[130px] dark:bg-purple-600/15" />
-        <div className="absolute -right-32 top-1/2 h-96 w-96 rounded-full bg-blue-500/10 blur-[130px] dark:bg-blue-600/15" />
-        <div className="absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-pink-500/10 blur-[120px] dark:bg-pink-600/10" />
+        <div className="absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-sky-500/10 blur-[130px] dark:bg-[#168bff]/14" />
+        <div className="absolute -right-32 top-1/2 h-96 w-96 rounded-full bg-indigo-500/10 blur-[130px] dark:bg-indigo-600/14" />
+        <div className="absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-sky-400/10 blur-[120px] dark:bg-sky-500/10" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 px-4 sm:px-6 md:px-10 lg:px-12 wide:px-20">
+        <div className="mx-auto max-w-[1320px]">
         {/* Section Header */}
-        <Reveal y={16} className="mx-auto mb-8 max-w-3xl space-y-3 text-center sm:mb-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-sky-600 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-400">
+        <Reveal y={16} className="mx-auto mb-8 max-w-3xl space-y-3 text-center sm:mb-12">
+          <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/25 bg-sky-500/10 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-sky-600 dark:border-[#168bff]/30 dark:bg-[#168bff]/10 dark:text-[#8de7ff]">
             <FolderGit2 className="h-3.5 w-3.5" />
             <span>My Work</span>
           </div>
@@ -59,7 +81,7 @@ export default function Projects() {
             className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl md:text-5xl dark:text-white"
           >
             Featured{" "}
-            <span className="bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-600 bg-clip-text text-transparent dark:from-sky-400 dark:via-indigo-300 dark:to-violet-400">
+            <span className="bg-gradient-to-r from-[#168bff] via-sky-400 to-indigo-400 bg-clip-text text-transparent dark:from-[#8de7ff] dark:via-[#168bff] dark:to-indigo-400">
               Projects
             </span>
           </h2>
@@ -69,16 +91,57 @@ export default function Projects() {
           </p>
         </Reveal>
 
-        {/* Overlapping sticky stack (tablet up) / normal flow (mobile) */}
-        <div className="project-stack mx-auto flex w-full max-w-6xl flex-col gap-8 md:block">
+        {/* Vertical overlapping stack */}
+        <div className="project-deck mx-auto w-full">
           {projectsData.map((project, index) => (
-            <ProjectCard
+            <div
               key={project.id}
-              project={project}
-              index={index}
-              onViewCaseStudy={handleOpenCaseStudy}
-            />
+              id={`project-${project.id}`}
+              className="project-deck__item scroll-mt-28"
+              style={{ "--deck-index": index }}
+              onMouseEnter={() => setActiveIndex(index)}
+              onFocusCapture={() => setActiveIndex(index)}
+            >
+              <div className="project-deck__reveal">
+                <ProjectCard
+                  project={project}
+                  index={index}
+                  onViewCaseStudy={handleOpenCaseStudy}
+                />
+              </div>
+            </div>
           ))}
+        </div>
+
+        {/* Stack quick-navigation (desktop/laptop) */}
+        <div
+          className="mt-8 hidden flex-wrap items-center justify-center gap-2 lg:flex"
+          role="group"
+          aria-label="Jump to a featured project"
+        >
+          <span className="mr-1 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+            <Layers className="h-3.5 w-3.5 text-[#168bff]" aria-hidden="true" />
+            Stack
+          </span>
+          {projectsData.map((project, index) => {
+            const isSelected = index === activeIndex;
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => focusProject(index)}
+                aria-current={isSelected ? "true" : undefined}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wide transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#168bff] ${
+                  isSelected
+                    ? "border-[#168bff]/60 bg-[#168bff]/15 text-sky-700 shadow-[0_0_20px_-6px_rgba(22,139,255,0.6)] dark:border-[#8de7ff]/50 dark:bg-[#168bff]/20 dark:text-[#8de7ff]"
+                    : "border-slate-200/80 bg-slate-100/70 text-slate-600 hover:border-[#168bff]/40 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-[#168bff]/40 dark:hover:text-slate-200"
+                }`}
+              >
+                <span className="opacity-70">{String(index + 1).padStart(2, "0")}</span>
+                <span>{project.title}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* GitHub Repository Callout */}
@@ -110,6 +173,7 @@ export default function Projects() {
             )}
           </div>
         </Reveal>
+        </div>
       </div>
 
       {/* Case Study Modal */}

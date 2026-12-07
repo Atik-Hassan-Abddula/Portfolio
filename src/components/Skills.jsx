@@ -1,12 +1,38 @@
 "use client";
 
 import { Reveal } from "@/components/motion/Reveal";
+import { techIcons } from "@/components/three/techIconData";
 
 /* =====================================================================
    AUTHENTIC TECHNOLOGY ICONS
-   Inline SVGs keep the section dependency-free. The wrapper controls size.
+   Official Simple Icons paths are reused from the existing
+   `techIconData.js` data file (the source already powering the 3D scene),
+   so logos stay crisp and accurate at every size. Names that do not have
+   an official brand mark fall back to the hand-drawn SVGs below.
    ===================================================================== */
+const TECH_ALIASES = {
+  "JavaScript ES6+": "JavaScript",
+  React: "React.js",
+  "Visual Studio Code": "VS Code",
+};
+
+const officialTechIcons = new Map(
+  techIcons.map((icon) => [icon.label, icon])
+);
+
 function TechIcon({ name }) {
+  const official = officialTechIcons.get(TECH_ALIASES[name] ?? name);
+
+  if (official && !official.custom && official.path) {
+    const size = official.viewBox ?? 24;
+
+    return (
+      <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+        <path fill={official.color} d={official.path} />
+      </svg>
+    );
+  }
+
   switch (name) {
     case "HTML5":
       return (
@@ -488,7 +514,7 @@ export default function Skills() {
   return (
     <section
       id="skills"
-      className="skills-section relative isolate scroll-mt-20 overflow-hidden bg-slate-50 px-4 py-8 transition-colors duration-500 dark:bg-[#060a17] sm:px-6 sm:py-10 lg:px-8 lg:py-12"
+      className="skills-section relative isolate scroll-mt-20 overflow-hidden bg-slate-50 px-4 py-12 transition-colors duration-500 dark:bg-[#060a17] sm:px-6 sm:py-16 md:px-10 lg:px-12 lg:py-20 wide:px-20"
     >
       <div className="skills-atmosphere pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         <div className="skills-atmosphere__grid" />

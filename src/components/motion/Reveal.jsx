@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 // Shared smooth ease-out curve (used by every entrance animation)
@@ -7,11 +8,27 @@ const EASE = [0.22, 1, 0.36, 1];
 
 const DEFAULT_VIEWPORT = { once: true, margin: "0px 0px -80px 0px" };
 
-function buildItemVariants(y, duration) {
+// Hydration-safe mount flag: false on the server and during hydration, then
+// true on the client. This lets reduced-motion markup differ only after the
+// initial render, avoiding a server/client hydration mismatch.
+const subscribeToMount = () => () => {};
+const getMountedSnapshot = () => true;
+const getServerMountedSnapshot = () => false;
+
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribeToMount,
+    getMountedSnapshot,
+    getServerMountedSnapshot
+  );
+}
+
+function buildItemVariants(y, duration, x = 0) {
   return {
-    hidden: { opacity: 0, y },
+    hidden: { opacity: 0, x, y },
     visible: {
       opacity: 1,
+      x: 0,
       y: 0,
       transition: { duration, ease: EASE },
     },
@@ -32,18 +49,20 @@ export function Reveal({
   className,
   delay = 0,
   y = 24,
+  x = 0,
   duration = 0.6,
   trigger = "scroll",
   once = true,
   margin = "0px 0px -80px 0px",
 }) {
   const reducedMotion = useReducedMotion();
+  const hydrated = useHydrated();
 
-  if (reducedMotion) {
+  if (hydrated && reducedMotion) {
     return <div className={className}>{children}</div>;
   }
 
-  const variants = buildItemVariants(y, duration);
+  const variants = buildItemVariants(y, duration, x);
   const baseProps = {
     className,
     variants,
@@ -91,8 +110,9 @@ export function StaggerGroup({
   margin = "0px 0px -80px 0px",
 }) {
   const reducedMotion = useReducedMotion();
+  const hydrated = useHydrated();
 
-  if (reducedMotion) {
+  if (hydrated && reducedMotion) {
     return <div className={className}>{children}</div>;
   }
 
@@ -135,8 +155,9 @@ export function StaggerGroup({
  */
 export function StaggerItem({ children, className, y = 20, duration = 0.55 }) {
   const reducedMotion = useReducedMotion();
+  const hydrated = useHydrated();
 
-  if (reducedMotion) {
+  if (hydrated && reducedMotion) {
     return <div className={className}>{children}</div>;
   }
 
