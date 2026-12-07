@@ -81,7 +81,7 @@ export default function ProjectCard({
           ? () => onBringForward()
           : undefined
       }
-      className={`project-card group relative isolate flex h-full w-full max-w-none flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,border-color,box-shadow] duration-500 motion-reduce:transform-none motion-reduce:transition-none dark:bg-[#070d1f] ${
+      className={`project-card group relative isolate flex h-full w-full max-w-none flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,border-color,box-shadow] duration-500 motion-reduce:transform-none motion-reduce:transition-none md:flex-row dark:bg-[#070d1f] ${
         isStacked && isFront
           ? "border-sky-500/45 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35),0_0_40px_-16px_rgba(22,139,255,0.25),inset_0_1px_0_0_rgba(255,255,255,0.6)] dark:border-[#168bff]/45 dark:shadow-[0_34px_84px_-24px_rgba(2,6,23,1),0_0_46px_-14px_rgba(22,139,255,0.4),inset_0_1px_0_0_rgba(141,231,255,0.14)]"
           : "border-slate-200 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.35)] hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-[0_26px_60px_-30px_rgba(15,23,42,0.4),0_0_34px_-16px_rgba(22,139,255,0.25)] dark:border-white/10 dark:shadow-[0_24px_60px_-30px_rgba(2,6,23,0.95),inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:border-[#168bff]/35 dark:hover:shadow-[0_32px_76px_-28px_rgba(2,6,23,1),0_0_40px_-16px_rgba(22,139,255,0.3)]"
