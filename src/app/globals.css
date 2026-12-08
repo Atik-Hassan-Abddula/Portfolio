@@ -1572,6 +1572,49 @@ html.dark .neural-core-label {
 }
 
 /* ============================================
+   Education — holographic timeline
+   Node glow pulse + card sheen. The timeline itself is
+   laid out with Tailwind in Education.jsx.
+   ============================================ */
+
+@keyframes edu-node-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(22, 139, 255, 0.32),
+      0 0 18px -4px rgba(22, 139, 255, 0.55);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 7px rgba(22, 139, 255, 0),
+      0 0 28px -2px rgba(141, 231, 255, 0.7);
+  }
+}
+
+.edu-node-glow {
+  animation: edu-node-pulse 3.6s ease-in-out infinite;
+}
+
+.edu-card-sheen {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(141, 231, 255, 0.16), transparent 42%),
+    linear-gradient(
+      115deg,
+      transparent 32%,
+      rgba(141, 231, 255, 0.08) 48%,
+      transparent 62%
+    ),
+    radial-gradient(circle at 90% 100%, rgba(129, 140, 248, 0.14), transparent 46%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edu-node-glow {
+    animation: none;
+  }
+}
+
+/* ============================================
    Cursor Glow
    One fixed layer, mounted once in app/layout.js.
    A fast core and a slow, blurred trail follow the real pointer.

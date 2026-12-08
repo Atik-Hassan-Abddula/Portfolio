@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import {
   FaGithub,
@@ -44,8 +44,210 @@ const NAVIGATION_LINKS = [
   { label: "Contact", id: "contact" },
 ];
 
+// ============================================================
+// DIRECT TEXT SHATTER
+// The name is sampled once into an offscreen canvas; every opaque
+// pixel becomes a tiny fragment. Hover/focus pushes the fragments
+// apart once (no wobble, glow, or rotation); leave/blur eases every
+// fragment back to its exact original position.
+// ============================================================
+
+const SHATTER = {
+  padX: 100,
+  padY: 80,
+  max: 800,
+  outMs: 380,
+  backMs: 560,
+};
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function drawSpacedText(ctx, text, x, y, spacing) {
+  let cursor = x;
+
+  for (const character of text) {
+    ctx.fillText(character, cursor, y);
+    cursor += ctx.measureText(character).width + spacing;
+  }
+}
+
+function createFragments(textEl, canvas, button) {
+  const width = textEl.offsetWidth;
+  const height = textEl.offsetHeight;
+
+  if (!width || !height) return null;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cssW = width + SHATTER.padX * 2;
+  const cssH = height + SHATTER.padY * 2;
+
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
+  canvas.style.left = `${textEl.offsetLeft - SHATTER.padX}px`;
+  canvas.style.top = `${textEl.offsetTop - SHATTER.padY}px`;
+
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // Sample the glyph mask at the real computed font.
+  const off = document.createElement("canvas");
+  off.width = Math.max(1, Math.round(width * dpr));
+  off.height = Math.max(1, Math.round(height * dpr));
+
+  const offCtx = off.getContext("2d", { willReadFrequently: true });
+  offCtx.scale(dpr, dpr);
+
+  const styles = window.getComputedStyle(textEl);
+  const fontSize = parseFloat(styles.fontSize) || 32;
+
+  offCtx.font = `${styles.fontStyle} ${styles.fontWeight} ${fontSize}px ${styles.fontFamily}`;
+  offCtx.textBaseline = "middle";
+  offCtx.textAlign = "left";
+
+  // Match the signature gradient so fragments keep the real text colors.
+  const gradient = offCtx.createLinearGradient(0, 0, width, 0);
+
+  if (document.documentElement.classList.contains("dark")) {
+    gradient.addColorStop(0, "#168BFF");
+    gradient.addColorStop(0.25, "#8DE7FF");
+    gradient.addColorStop(0.45, "#FFFFFF");
+    gradient.addColorStop(0.65, "#8DE7FF");
+    gradient.addColorStop(1, "#168BFF");
+  } else {
+    gradient.addColorStop(0, "#0369a1");
+    gradient.addColorStop(0.25, "#0284c7");
+    gradient.addColorStop(0.45, "#4f46e5");
+    gradient.addColorStop(0.65, "#0ea5e9");
+    gradient.addColorStop(1, "#0369a1");
+  }
+
+  offCtx.fillStyle = gradient;
+
+  const label = (textEl.textContent || "").replace(/\s+/g, " ").trim();
+  const spacing = parseFloat(styles.letterSpacing) || 0;
+  const baseline = height / 2;
+
+  if ("letterSpacing" in offCtx) {
+    offCtx.letterSpacing = `${spacing}px`;
+    offCtx.fillText(label, 0, baseline);
+  } else {
+    drawSpacedText(offCtx, label, 0, baseline, spacing);
+  }
+
+  const pixels = offCtx.getImageData(0, 0, off.width, off.height).data;
+  const step = Math.max(2, Math.round(2 * dpr));
+  const points = [];
+
+  for (let y = 0; y < off.height; y += step) {
+    for (let x = 0; x < off.width; x += step) {
+      const offset = (y * off.width + x) * 4;
+      const alpha = pixels[offset + 3];
+
+      if (alpha > 70) {
+        points.push({
+          x: x / dpr,
+          y: y / dpr,
+          color: `rgba(${pixels[offset]}, ${pixels[offset + 1]}, ${pixels[offset + 2]}, ${alpha / 255})`,
+        });
+      }
+    }
+  }
+
+  if (!points.length) return null;
+
+  const count = Math.min(points.length, SHATTER.max);
+  const stride = points.length / count;
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const radius = Math.max(centerX, centerY, 1);
+  const fragments = [];
+
+  for (let i = 0; i < count; i += 1) {
+    const point = points[Math.floor(i * stride)];
+    const ox = point.x + SHATTER.padX;
+    const oy = point.y + SHATTER.padY;
+    const dx = point.x - centerX;
+    const dy = point.y - centerY;
+    const distance = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.8;
+    const spread = 6 + Math.random() * 12 + (distance / radius) * 18;
+
+    fragments.push({
+      ox,
+      oy,
+      x: ox,
+      y: oy,
+      tx: ox + Math.cos(angle) * spread,
+      ty: oy + Math.sin(angle) * spread,
+      size: 0.9 + Math.random() * 1.6,
+      color: point.color,
+    });
+  }
+
+  return { fragments, ctx, cssW, cssH };
+}
+
+function applyShatter(fx, eased) {
+  for (const f of fx.fragments) {
+    f.x = f.ox + (f.tx - f.ox) * eased;
+    f.y = f.oy + (f.ty - f.oy) * eased;
+  }
+}
+
+function applyReconstruction(fx, eased) {
+  for (let i = 0; i < fx.fragments.length; i += 1) {
+    const f = fx.fragments[i];
+    const from = fx.backFrom[i];
+
+    f.x = from.x + (f.ox - from.x) * eased;
+    f.y = from.y + (f.oy - from.y) * eased;
+  }
+}
+
+function drawFragments(fx) {
+  const { ctx, fragments } = fx;
+
+  ctx.clearRect(0, 0, fx.cssW, fx.cssH);
+
+  for (const f of fragments) {
+    ctx.fillStyle = f.color;
+    ctx.fillRect(f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
+  }
+}
+
 export default function Footer() {
   const signatureRef = useRef(null);
+  const signatureTextRef = useRef(null);
+  const fragmentCanvasRef = useRef(null);
+  const shatterFxRef = useRef(null);
+
+  // Cancel any in-flight fragment frame when the footer unmounts.
+  useEffect(() => {
+    return () => {
+      const fx = shatterFxRef.current;
+
+      if (!fx) return;
+
+      cancelAnimationFrame(fx.raf);
+      if (fx.onResize) window.removeEventListener("resize", fx.onResize);
+      shatterFxRef.current = null;
+    };
+  }, []);
 
   // Smooth Navigation
   const handleNavigation = (id) => {
@@ -81,6 +283,114 @@ export default function Footer() {
     window.setTimeout(() => {
       element.classList.remove("signature-burst");
     }, 1800);
+  };
+
+  // ===== Direct text shatter / reconstruction =====
+
+  const stopShatter = (restoreName = true) => {
+    const fx = shatterFxRef.current;
+
+    if (!fx) return;
+
+    shatterFxRef.current = null;
+    cancelAnimationFrame(fx.raf);
+
+    if (fx.onResize) window.removeEventListener("resize", fx.onResize);
+
+    if (fragmentCanvasRef.current) {
+      fragmentCanvasRef.current.style.opacity = "0";
+    }
+
+    if (restoreName && signatureTextRef.current) {
+      signatureTextRef.current.style.opacity = "";
+    }
+  };
+
+  const runFragmentLoop = (fx) => {
+    cancelAnimationFrame(fx.raf);
+
+    const frame = (now) => {
+      if (shatterFxRef.current !== fx) return;
+
+      if (fx.mode === "out") {
+        const t = Math.min(1, (now - fx.startedAt) / SHATTER.outMs);
+
+        applyShatter(fx, easeOutCubic(t));
+        drawFragments(fx);
+
+        if (t >= 1) {
+          fx.mode = "shattered";
+          return; // settled: stop the loop
+        }
+      } else if (fx.mode === "back") {
+        const t = Math.min(1, (now - fx.startedAt) / SHATTER.backMs);
+
+        applyReconstruction(fx, easeInOutCubic(t));
+        drawFragments(fx);
+
+        if (t >= 1) {
+          stopShatter();
+          return;
+        }
+      }
+
+      fx.raf = requestAnimationFrame(frame);
+    };
+
+    fx.raf = requestAnimationFrame(frame);
+  };
+
+  const shatterText = () => {
+    if (prefersReducedMotion()) return;
+
+    const textEl = signatureTextRef.current;
+    const canvas = fragmentCanvasRef.current;
+    const button = signatureRef.current;
+
+    if (!textEl || !canvas || !button) return;
+
+    const mode = shatterFxRef.current?.mode;
+
+    if (mode === "out" || mode === "shattered") return;
+
+    if (shatterFxRef.current) stopShatter(false);
+
+    const setup = createFragments(textEl, canvas, button);
+
+    if (!setup) {
+      textEl.style.opacity = "";
+      return;
+    }
+
+    // Hide the real glyphs while the fragments carry the shape.
+    textEl.style.opacity = "0";
+    canvas.style.opacity = "1";
+
+    const fx = {
+      ...setup,
+      mode: "out",
+      raf: 0,
+      startedAt: performance.now(),
+      onResize: () => stopShatter(),
+    };
+
+    shatterFxRef.current = fx;
+    window.addEventListener("resize", fx.onResize);
+
+    drawFragments(fx);
+    runFragmentLoop(fx);
+  };
+
+  const restoreText = () => {
+    const fx = shatterFxRef.current;
+
+    if (!fx || fx.mode === "back") return;
+
+    fx.mode = "back";
+    fx.startedAt = performance.now();
+    fx.backFrom = fx.fragments.map((f) => ({ x: f.x, y: f.y }));
+
+    runFragmentLoop(fx);
   };
 
   // Back To Top
@@ -124,6 +434,10 @@ export default function Footer() {
               ref={signatureRef}
               type="button"
               onClick={handleNameClick}
+              onMouseEnter={shatterText}
+              onMouseLeave={restoreText}
+              onFocus={shatterText}
+              onBlur={restoreText}
               aria-label="Animate Atik Hassan signature"
               className="signature-name group relative mb-6 inline-block border-0 bg-transparent p-2 text-left"
             >
@@ -160,10 +474,17 @@ export default function Footer() {
               </span>
 
               {/* Name */}
-              <span className="signature-text">
+              <span ref={signatureTextRef} className="signature-text">
                 ATIK HASSAN
                 <span className="signature-dot">.</span>
               </span>
+
+              {/* Fragment layer (the shattered text pieces) */}
+              <canvas
+                ref={fragmentCanvasRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute z-[2] opacity-0"
+              />
 
               {/* Light Sweep */}
               <span
