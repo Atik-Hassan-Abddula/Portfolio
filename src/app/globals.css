@@ -1499,6 +1499,8 @@ html.dark .neural-core-label {
   }
 }
 
+
+
 /* ============================================
    Project card electric border (scroll-triggered)
    ============================================
@@ -2196,6 +2198,31 @@ html.dark .skills-atmosphere__grid {
   .skills-card { transform: none !important; }
 
   .skills-card::after { animation: none; }
+}
+
+/* =====================================================================
+   LIGHT MODE ONLY — every Skills text element is pure black.
+   --card-text / --card-muted are set inline on each card, so the
+   light-mode override must be !important to win over the inline style.
+   Accent colors, icons, gradients, borders, backgrounds, spacing and all
+   dark-mode colors are intentionally untouched.
+   ===================================================================== */
+html:not(.dark) .skills-section {
+  --skills-ink: #000000;
+  --skills-muted: #000000;
+}
+
+html:not(.dark) .skills-section .skills-card {
+  --card-text: #000000 !important;
+  --card-muted: #000000 !important;
+}
+
+html:not(.dark) .skills-section .skills-overline__index,
+html:not(.dark) .skills-section .skills-title__line--second em,
+html:not(.dark) .skills-section .skills-card__number,
+html:not(.dark) .skills-section .skills-card__title,
+html:not(.dark) .skills-section .skills-card__desc {
+  color: #000000 !important;
 }
 
 
