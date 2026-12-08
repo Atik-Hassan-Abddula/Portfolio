@@ -1382,28 +1382,20 @@ html.dark .neural-core-label {
 }
 
 /* ============================================
-   Projects â€” split entrance (image from left,
-   details from right). One stagger per card.
-   Fires once via IntersectionObserver; the only
-   animation properties are opacity/transform/filter
-   (GPU-composited). Disabled under reduced motion.
-   ============================================ */
-
-/* ============================================
-   Selected Projects — vertical overlapping stack
+   Selected Projects — centered single-column list
    ============================================
-   Mobile & tablet (<1024px): clean vertical stack, zero overlap.
-   Laptop & desktop (>=1024px): every card sticks under the navbar while the
-   next one slides over it, leaving the previous card's top edge visible.
-   The compact side-by-side card keeps a whole card inside the viewport, so
-   nothing is ever hidden behind the stack: scrolling reveals each card in
-   full, and touch devices need no hover at all. */
+   One card per row at every breakpoint, spanning the same 1320px content
+   container used by Skills (and the rest of the Projects section). Below lg
+   cards scroll normally; on lg+ they pin and stack (see the sticky rules
+   further down). Cards keep the alternating horizontal entrance
+   (translateX + opacity) driven by each card's IntersectionObserver. */
 
 .project-deck {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
   width: 100%;
+  margin-inline: auto;
   isolation: isolate;
 }
 
@@ -1412,25 +1404,17 @@ html.dark .neural-core-label {
   min-width: 0;
 }
 
-/* Premium alternating horizontal entrance + Skills-matched width.
-   The project card is exactly one Skills grid track wide: same 1320px
-   container, same clamp() gap, same 1 / 2 / 3 column breakpoints. The whole
-   card is the animated unit (translateX + opacity only), and direction is
-   fixed by card order: odd cards enter from the RIGHT, even from the LEFT.
-   data-in-view is toggled by the card's IntersectionObserver, so the motion
-   reverses cleanly and never restarts while a card stays visible. */
+/* Premium alternating horizontal entrance. Every card is the animated unit
+   (translateX + opacity only), and direction is fixed by card order: odd
+   cards enter from the RIGHT, even from the LEFT. data-in-view is toggled by
+   the card's IntersectionObserver, so the motion reverses cleanly and never
+   restarts while a card stays visible. */
 .project-deck {
-  --skills-card-gap: clamp(12px, 1.4vw, 20px);
-  --skills-card-columns: 1;
-  --project-card-width: calc(
-    (100% - (var(--skills-card-columns) - 1) * var(--skills-card-gap)) /
-      var(--skills-card-columns)
-  );
-  --project-enter-x: 28px;
+  --project-enter-x: 24px;
 }
 
 .project-deck__reveal {
-  width: var(--project-card-width);
+  width: 100%;
   max-width: 100%;
   margin-inline: auto;
   opacity: 0;
@@ -1438,8 +1422,8 @@ html.dark .neural-core-label {
     calc(var(--project-enter-dir, 1) * var(--project-enter-x))
   );
   transition:
-    transform 1.4s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 1.1s ease-out;
+    transform 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 1.2s ease-out;
   will-change: transform, opacity;
 }
 
@@ -1458,26 +1442,13 @@ html.dark .neural-core-label {
 
 @media (min-width: 640px) {
   .project-deck {
-    --skills-card-columns: 2;
-    --project-enter-x: 40px;
+    --project-enter-x: 36px;
   }
 }
 
 @media (min-width: 768px) {
   .project-deck {
-    --project-enter-x: 56px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .project-deck {
-    --project-enter-x: 88px;
-  }
-}
-
-@media (min-width: 1100px) {
-  .project-deck {
-    --skills-card-columns: 3;
+    --project-enter-x: 48px;
   }
 }
 
@@ -1487,68 +1458,16 @@ html.dark .neural-core-label {
   }
 }
 
-@media (min-width: 768px) {
-  /* Horizontal card from tablet up: preview left, details right.
-     The component also carries `md:flex-row`, so the direction is explicit
-     in markup as well as CSS and cannot be flipped by cascade-layer order. */
-  .project-card {
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    gap: 0;
-    height: auto;
-  }
-
-  .project-card__preview {
-    display: flex;
-    flex: 1 1 45%;
-    min-width: 0;
-    height: auto;
-    flex-direction: column;
-    border-right: 1px solid rgba(15, 23, 42, 0.08);
-  }
-
-  .project-card__media {
-    flex: 1;
-    height: auto;
-    min-height: 20rem;
-    aspect-ratio: auto;
-  }
-
-  .project-card__details {
-    flex: 1 1 55%;
-    min-width: 0;
-    justify-content: flex-start;
-    padding: 1.25rem;
-  }
-
-  /* Alternating deck: even cards mirror the preview/details columns. */
-  .project-deck__item:nth-child(even) .project-card__preview {
-    order: 2;
-    border-right: 0;
-    border-left: 1px solid rgba(15, 23, 42, 0.08);
-  }
-
-  .project-deck__item:nth-child(even) .project-card__details {
-    order: 1;
-  }
-
-  html.dark .project-card__preview {
-    border-right-color: rgba(255, 255, 255, 0.07);
-  }
-
-  html.dark .project-deck__item:nth-child(even) .project-card__preview {
-    border-left-color: rgba(255, 255, 255, 0.07);
-  }
-}
-
 @media (min-width: 1024px) {
   .project-deck {
+    --project-enter-x: 64px;
     gap: 0;
     padding-block: 1rem 5rem;
     perspective: 1800px;
   }
 
+  /* Sticky deck: every card pins under the navbar at its own offset, and the
+     next card (higher z-index) slides over it, leaving a thin top edge. */
   .project-deck__item {
     position: sticky;
     top: calc(5.5rem + var(--deck-index, 0) * 1.5rem);
@@ -1579,10 +1498,6 @@ html.dark .neural-core-label {
     will-change: auto;
   }
 }
-
-/* Below the two-column breakpoint the card spans nearly the whole viewport;
-   the slide distance is reduced in JS to stay inside the section gutter. */
-
 
 /* ============================================
    Project card electric border (scroll-triggered)

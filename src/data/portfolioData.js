@@ -21,7 +21,7 @@ export const personalInfo = {
 
   socials: {
     github: "https://github.com/Atik-Hassan-Abddula",
-    linkedin: "https://www.linkedin.com/in/atik-hassan-2932a844b/",
+    linkedin: "https://www.linkedin.com/feed/foryou/",
     // TODO: replace with your real Facebook profile URL
     facebook: "https://www.facebook.com/atik.hasan.218336",
     // TODO: replace with your real WhatsApp link, e.g. https://wa.me/8801XXXXXXXXX

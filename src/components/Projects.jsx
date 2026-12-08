@@ -9,12 +9,12 @@ import { GithubIcon } from "@/components/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 
 /**
- * Projects — vertical overlapping card stack.
+ * Projects — single-column project list with a sticky deck on desktop.
  *
- * Every card is preserved (content, links, modal). On laptop/desktop each
- * card sticks under the navbar while the next one slides over it, so the
- * stack reads as a layered 3D deck with a thin edge of each previous card
- * still visible. Touch devices simply scroll: no information needs hover.
+ * Every card is preserved (content, links, modal) and rendered at the Skills
+ * content width, one below another. On lg+ each card pins under the navbar and
+ * the next one slides over it, while each card's IntersectionObserver still
+ * drives the alternating horizontal entrance. Touch devices simply scroll.
  */
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
@@ -31,7 +31,7 @@ export default function Projects() {
     setSelectedProject(null);
   }, []);
 
-  // The stack bar is quick navigation: scroll the chosen card to the top.
+  // The quick-nav is quick navigation: scroll the chosen card to the top.
   const focusProject = useCallback((index) => {
     setActiveIndex(index);
     const project = projectsData[index];
@@ -91,7 +91,7 @@ export default function Projects() {
           </p>
         </Reveal>
 
-        {/* Vertical overlapping stack */}
+        {/* Vertical project list */}
         <div className="project-deck mx-auto w-full">
           {projectsData.map((project, index) => (
             <div
@@ -113,7 +113,7 @@ export default function Projects() {
           ))}
         </div>
 
-        {/* Stack quick-navigation (desktop/laptop) */}
+        {/* Quick navigation (desktop/laptop) */}
         <div
           className="mt-8 hidden flex-wrap items-center justify-center gap-2 lg:flex"
           role="group"
@@ -121,7 +121,7 @@ export default function Projects() {
         >
           <span className="mr-1 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             <Layers className="h-3.5 w-3.5 text-[#168bff]" aria-hidden="true" />
-            Stack
+            Jump
           </span>
           {projectsData.map((project, index) => {
             const isSelected = index === activeIndex;

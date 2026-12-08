@@ -13,6 +13,24 @@ import { TechIcon } from "@/components/TechIcons";
 import ProjectScreenshot from "@/components/ProjectScreenshot";
 import { isValidHttpUrl } from "@/lib/urls";
 
+/**
+ * ProjectCard — premium vertical case-study card that becomes horizontal on
+ * desktop.
+ *
+ * Mobile / tablet:
+ * Browser chrome + Screenshot TOP | Project Details BELOW
+ *
+ * Desktop (lg+):
+ * Browser chrome + Screenshot LEFT | Project Details RIGHT (fixed order)
+ *
+ * Preserves existing:
+ * - IntersectionObserver
+ * - Electric border animation
+ * - Case study modal
+ * - Live Demo and GitHub links
+ * - Technology icons
+ */
+
 export default function ProjectCard({
   project,
   index = 0,
@@ -81,13 +99,13 @@ export default function ProjectCard({
           ? () => onBringForward()
           : undefined
       }
-      className={`project-card group relative isolate flex h-full w-full max-w-none flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,border-color,box-shadow] duration-500 motion-reduce:transform-none motion-reduce:transition-none md:flex-row dark:bg-[#070d1f] ${
+      className={`project-card group relative isolate flex h-full w-full max-w-none flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,border-color,box-shadow] duration-500 motion-reduce:transform-none motion-reduce:transition-none lg:flex-row lg:items-stretch lg:gap-6 dark:bg-[#070d1f] ${
         isStacked && isFront
           ? "border-sky-500/45 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35),0_0_40px_-16px_rgba(22,139,255,0.25),inset_0_1px_0_0_rgba(255,255,255,0.6)] dark:border-[#168bff]/45 dark:shadow-[0_34px_84px_-24px_rgba(2,6,23,1),0_0_46px_-14px_rgba(22,139,255,0.4),inset_0_1px_0_0_rgba(141,231,255,0.14)]"
           : "border-slate-200 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.35)] hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-[0_26px_60px_-30px_rgba(15,23,42,0.4),0_0_34px_-16px_rgba(22,139,255,0.25)] dark:border-white/10 dark:shadow-[0_24px_60px_-30px_rgba(2,6,23,0.95),inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:border-[#168bff]/35 dark:hover:shadow-[0_32px_76px_-28px_rgba(2,6,23,1),0_0_40px_-16px_rgba(22,139,255,0.3)]"
       }`}
     >
-      {/* Ambient blue/violet wash */}
+      {/* Ambient background */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(56,189,248,0.12),transparent_42%),radial-gradient(circle_at_85%_100%,rgba(139,92,246,0.12),transparent_45%)] opacity-40 dark:opacity-80"
@@ -99,8 +117,10 @@ export default function ProjectCard({
         className="pointer-events-none absolute inset-x-0 top-0 z-30 h-px bg-gradient-to-r from-transparent via-sky-400/35 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
 
-      {/* ===== Preview - LEFT SIDE ON DESKTOP ===== */}
-      <div className="project-card__preview relative flex w-full shrink-0 flex-col md:w-[46%] lg:w-[45%]">
+      {/* =================================
+          PROJECT PREVIEW (TOP)
+      ================================== */}
+      <div className="project-card__preview relative flex w-full shrink-0 flex-col lg:w-[56%] lg:max-w-[56%]">
         {/* Browser chrome */}
         <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-100 px-3.5 py-2.5 dark:border-white/[0.07] dark:bg-[#0a1227]/95">
           <div
@@ -126,10 +146,10 @@ export default function ProjectCard({
         </div>
 
         {/* Screenshot */}
-        <div className="project-card__media relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[280px] md:flex-1">
+        <div className="project-card__media relative aspect-[16/10] max-h-80 overflow-hidden lg:aspect-auto lg:h-72 lg:max-h-none">
           <ProjectScreenshot
             project={project}
-            sizes="(min-width: 1024px) 45vw, (min-width: 768px) 46vw, 100vw"
+            sizes="(min-width: 1320px) 1320px, 100vw"
             imageClassName="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transform-none"
           />
 
@@ -152,7 +172,7 @@ export default function ProjectCard({
             </span>
           )}
 
-          {/* External link icon */}
+          {/* External link cue */}
           <span className="pointer-events-none absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/85 text-sky-700 backdrop-blur-md transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none dark:border-white/10 dark:bg-black/45 dark:text-sky-200">
             <ArrowUpRight
               className="h-4 w-4"
@@ -165,7 +185,7 @@ export default function ProjectCard({
             Project {projectNumber}
           </span>
 
-          {/* Case study overlay button */}
+          {/* Case study overlay */}
           {onViewCaseStudy && (
             <button
               type="button"
@@ -189,24 +209,29 @@ export default function ProjectCard({
         </div>
       </div>
 
-      {/* ===== Details - RIGHT SIDE ON DESKTOP ===== */}
-      <div className="project-card__details relative flex min-w-0 flex-1 flex-col p-4 sm:p-6 md:justify-center">
+      {/* =================================
+          PROJECT DETAILS (BELOW)
+      ================================== */}
+      <div className="project-card__details relative flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-5 lg:p-6">
+        {/* Title */}
         <h3 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
           {project.title}
         </h3>
 
+        {/* Subtitle */}
         {project.subtitle && (
           <p className="mt-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-sky-700/80 dark:text-sky-300/80">
             {project.subtitle}
           </p>
         )}
 
-        <p className="mt-3 line-clamp-3 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+        {/* Description */}
+        <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
           {project.description}
         </p>
 
-        {/* Technology stack */}
-        <div className="mt-4 flex flex-wrap gap-1.5">
+        {/* Technologies */}
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {(project.technologies || []).map((tech) => (
             <span
               key={tech}
@@ -216,13 +241,14 @@ export default function ProjectCard({
                 tech={tech}
                 className="h-3 w-3 shrink-0 text-sky-600/80 dark:text-sky-300/80"
               />
+
               {tech}
             </span>
           ))}
         </div>
 
         {/* Actions */}
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
           {liveUrl && (
             <a
               href={liveUrl}
