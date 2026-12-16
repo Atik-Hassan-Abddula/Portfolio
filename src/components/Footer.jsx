@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   FaGithub,
@@ -45,19 +45,17 @@ const NAVIGATION_LINKS = [
 ];
 
 // ============================================================
-// DIRECT TEXT SHATTER
-// The name is sampled once into an offscreen canvas; every opaque
-// pixel becomes a tiny fragment. Hover/focus pushes the fragments
-// apart once (no wobble, glow, or rotation); leave/blur eases every
-// fragment back to its exact original position.
+// INDIVIDUAL CHARACTER PARTICLE BREAK-APART (hover)
+// Each character responds independently: on hover it breaks into
+// tiny particles that scatter outward, then reconstructs smoothly
+// when the pointer leaves.
 // ============================================================
 
-const SHATTER = {
-  padX: 100,
-  padY: 80,
-  max: 800,
-  outMs: 380,
-  backMs: 560,
+const CHAR_FX = {
+  pad: 18,
+  maxParticles: 42,
+  outMs: 320,
+  backMs: 420,
 };
 
 function prefersReducedMotion() {
@@ -75,94 +73,70 @@ function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-function drawSpacedText(ctx, text, x, y, spacing) {
-  let cursor = x;
-
-  for (const character of text) {
-    ctx.fillText(character, cursor, y);
-    cursor += ctx.measureText(character).width + spacing;
-  }
-}
-
-function createFragments(textEl, canvas, button) {
-  const width = textEl.offsetWidth;
-  const height = textEl.offsetHeight;
-
-  if (!width || !height) return null;
+function sampleCharParticles(charEl, hostEl, canvas) {
+  const charRect = charEl.getBoundingClientRect();
+  const hostRect = hostEl.getBoundingClientRect();
+  const width = Math.max(1, Math.round(charRect.width));
+  const height = Math.max(1, Math.round(charRect.height));
+  const left = Math.round(charRect.left - hostRect.left);
+  const top = Math.round(charRect.top - hostRect.top);
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cssW = width + SHATTER.padX * 2;
-  const cssH = height + SHATTER.padY * 2;
+  const pad = CHAR_FX.pad;
+  const cssW = width + pad * 2;
+  const cssH = height + pad * 2;
 
   canvas.width = Math.round(cssW * dpr);
   canvas.height = Math.round(cssH * dpr);
   canvas.style.width = `${cssW}px`;
   canvas.style.height = `${cssH}px`;
-  canvas.style.left = `${textEl.offsetLeft - SHATTER.padX}px`;
-  canvas.style.top = `${textEl.offsetTop - SHATTER.padY}px`;
+  canvas.style.left = `${left - pad}px`;
+  canvas.style.top = `${top - pad}px`;
 
   const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Sample the glyph mask at the real computed font.
+  // Sample glyph pixels for this single character.
   const off = document.createElement("canvas");
   off.width = Math.max(1, Math.round(width * dpr));
   off.height = Math.max(1, Math.round(height * dpr));
-
   const offCtx = off.getContext("2d", { willReadFrequently: true });
+  if (!offCtx) return null;
   offCtx.scale(dpr, dpr);
 
-  const styles = window.getComputedStyle(textEl);
+  const styles = window.getComputedStyle(charEl);
   const fontSize = parseFloat(styles.fontSize) || 32;
-
   offCtx.font = `${styles.fontStyle} ${styles.fontWeight} ${fontSize}px ${styles.fontFamily}`;
   offCtx.textBaseline = "middle";
-  offCtx.textAlign = "left";
+  offCtx.textAlign = "center";
 
-  // Match the signature gradient so fragments keep the real text colors.
-  const gradient = offCtx.createLinearGradient(0, 0, width, 0);
-
+  // Use the signature gradient colors.
+  const gradient = offCtx.createLinearGradient(0, 0, width, height);
   if (document.documentElement.classList.contains("dark")) {
-    gradient.addColorStop(0, "#168BFF");
-    gradient.addColorStop(0.25, "#8DE7FF");
-    gradient.addColorStop(0.45, "#FFFFFF");
-    gradient.addColorStop(0.65, "#8DE7FF");
-    gradient.addColorStop(1, "#168BFF");
+    gradient.addColorStop(0, "#8DE7FF");
+    gradient.addColorStop(0.5, "#168BFF");
+    gradient.addColorStop(1, "#8DE7FF");
   } else {
-    gradient.addColorStop(0, "#0369a1");
-    gradient.addColorStop(0.25, "#0284c7");
-    gradient.addColorStop(0.45, "#4f46e5");
-    gradient.addColorStop(0.65, "#0ea5e9");
-    gradient.addColorStop(1, "#0369a1");
+    gradient.addColorStop(0, "#0ea5e9");
+    gradient.addColorStop(0.5, "#2563eb");
+    gradient.addColorStop(1, "#4f46e5");
   }
-
   offCtx.fillStyle = gradient;
-
-  const label = (textEl.textContent || "").replace(/\s+/g, " ").trim();
-  const spacing = parseFloat(styles.letterSpacing) || 0;
-  const baseline = height / 2;
-
-  if ("letterSpacing" in offCtx) {
-    offCtx.letterSpacing = `${spacing}px`;
-    offCtx.fillText(label, 0, baseline);
-  } else {
-    drawSpacedText(offCtx, label, 0, baseline, spacing);
-  }
+  offCtx.fillText((charEl.textContent || "").trim(), width / 2, height / 2);
 
   const pixels = offCtx.getImageData(0, 0, off.width, off.height).data;
   const step = Math.max(2, Math.round(2 * dpr));
   const points = [];
-
   for (let y = 0; y < off.height; y += step) {
     for (let x = 0; x < off.width; x += step) {
-      const offset = (y * off.width + x) * 4;
-      const alpha = pixels[offset + 3];
-
-      if (alpha > 70) {
+      const idx = (y * off.width + x) * 4;
+      const alpha = pixels[idx + 3];
+      if (alpha > 60) {
         points.push({
-          x: x / dpr,
-          y: y / dpr,
-          color: `rgba(${pixels[offset]}, ${pixels[offset + 1]}, ${pixels[offset + 2]}, ${alpha / 255})`,
+          x: x / dpr + pad,
+          y: y / dpr + pad,
+          a: alpha / 255,
         });
       }
     }
@@ -170,82 +144,94 @@ function createFragments(textEl, canvas, button) {
 
   if (!points.length) return null;
 
-  const count = Math.min(points.length, SHATTER.max);
+  const count = Math.min(points.length, CHAR_FX.maxParticles);
   const stride = points.length / count;
-  const centerX = width / 2;
-  const centerY = height / 2;
-  const radius = Math.max(centerX, centerY, 1);
-  const fragments = [];
-
+  const cx = width / 2 + pad;
+  const cy = height / 2 + pad;
+  const particles = [];
   for (let i = 0; i < count; i += 1) {
-    const point = points[Math.floor(i * stride)];
-    const ox = point.x + SHATTER.padX;
-    const oy = point.y + SHATTER.padY;
-    const dx = point.x - centerX;
-    const dy = point.y - centerY;
-    const distance = Math.hypot(dx, dy);
-    const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.8;
-    const spread = 6 + Math.random() * 12 + (distance / radius) * 18;
-
-    fragments.push({
-      ox,
-      oy,
-      x: ox,
-      y: oy,
-      tx: ox + Math.cos(angle) * spread,
-      ty: oy + Math.sin(angle) * spread,
-      size: 0.9 + Math.random() * 1.6,
-      color: point.color,
+    const p = points[Math.floor(i * stride)];
+    const dx = p.x - cx;
+    const dy = p.y - cy;
+    const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.9;
+    const dist = 8 + Math.random() * 18 + Math.hypot(dx, dy) * 0.35;
+    particles.push({
+      ox: p.x,
+      oy: p.y,
+      x: p.x,
+      y: p.y,
+      tx: p.x + Math.cos(angle) * dist,
+      ty: p.y + Math.sin(angle) * dist,
+      size: 0.8 + Math.random() * 1.5,
+      alpha: 0.45 + p.a * 0.55,
+      cyan: Math.random() > 0.4,
     });
   }
 
-  return { fragments, ctx, cssW, cssH };
+  return { ctx, cssW, cssH, particles };
 }
 
-function applyShatter(fx, eased) {
-  for (const f of fx.fragments) {
-    f.x = f.ox + (f.tx - f.ox) * eased;
-    f.y = f.oy + (f.ty - f.oy) * eased;
+function drawCharParticles(fx, progress, mode) {
+  const { ctx, cssW, cssH, particles } = fx;
+  ctx.clearRect(0, 0, cssW, cssH);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  const t = mode === "out" ? easeOutCubic(progress) : easeInOutCubic(progress);
+
+  for (let i = 0; i < particles.length; i += 1) {
+    const p = particles[i];
+    let x;
+    let y;
+    let a;
+    if (mode === "out") {
+      x = p.ox + (p.tx - p.ox) * t;
+      y = p.oy + (p.ty - p.oy) * t;
+      a = p.alpha * (1 - t * 0.15);
+    } else {
+      const from = fx.from[i];
+      x = from.x + (p.ox - from.x) * t;
+      y = from.y + (p.oy - from.y) * t;
+      a = from.a * (1 - t);
+      // blend alpha toward original
+      a = from.a + (p.alpha - from.a) * t * 0.2 + from.a * (1 - t) * 0.2;
+      a = Math.max(0, from.a * (1 - t));
+    }
+    p.cx = x;
+    p.cy = y;
+    p.ca = a;
+    if (a <= 0.02) continue;
+    const color = p.cyan ? "141,231,255" : "22,139,255";
+    ctx.fillStyle = `rgba(${color},${a})`;
+    ctx.beginPath();
+    ctx.arc(x, y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(${color},${a * 0.25})`;
+    ctx.beginPath();
+    ctx.arc(x, y, p.size * 2.4, 0, Math.PI * 2);
+    ctx.fill();
   }
+
+  ctx.restore();
 }
 
-function applyReconstruction(fx, eased) {
-  for (let i = 0; i < fx.fragments.length; i += 1) {
-    const f = fx.fragments[i];
-    const from = fx.backFrom[i];
-
-    f.x = from.x + (f.ox - from.x) * eased;
-    f.y = from.y + (f.oy - from.y) * eased;
-  }
-}
-
-function drawFragments(fx) {
-  const { ctx, fragments } = fx;
-
-  ctx.clearRect(0, 0, fx.cssW, fx.cssH);
-
-  for (const f of fragments) {
-    ctx.fillStyle = f.color;
-    ctx.fillRect(f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
-  }
-}
+const SIGNATURE_NAME = "ATIK HASSAN";
 
 export default function Footer() {
   const signatureRef = useRef(null);
   const signatureTextRef = useRef(null);
-  const fragmentCanvasRef = useRef(null);
-  const shatterFxRef = useRef(null);
+  const charFxRef = useRef(new Map());
+  const [hoveredChar, setHoveredChar] = useState(null);
 
-  // Cancel any in-flight fragment frame when the footer unmounts.
+  // Cleanup any in-flight character particle animations.
   useEffect(() => {
+    const map = charFxRef.current;
     return () => {
-      const fx = shatterFxRef.current;
-
-      if (!fx) return;
-
-      cancelAnimationFrame(fx.raf);
-      if (fx.onResize) window.removeEventListener("resize", fx.onResize);
-      shatterFxRef.current = null;
+      for (const fx of map.values()) {
+        cancelAnimationFrame(fx.raf);
+        if (fx.canvas) fx.canvas.remove();
+        if (fx.charEl) fx.charEl.style.opacity = "";
+      }
+      map.clear();
     };
   }, []);
 
@@ -285,112 +271,95 @@ export default function Footer() {
     }, 1800);
   };
 
-  // ===== Direct text shatter / reconstruction =====
-
-  const stopShatter = (restoreName = true) => {
-    const fx = shatterFxRef.current;
-
+  const stopCharFx = (key, restore = true) => {
+    const fx = charFxRef.current.get(key);
     if (!fx) return;
-
-    shatterFxRef.current = null;
     cancelAnimationFrame(fx.raf);
-
-    if (fx.onResize) window.removeEventListener("resize", fx.onResize);
-
-    if (fragmentCanvasRef.current) {
-      fragmentCanvasRef.current.style.opacity = "0";
-    }
-
-    if (restoreName && signatureTextRef.current) {
-      signatureTextRef.current.style.opacity = "";
-    }
+    if (fx.canvas) fx.canvas.remove();
+    if (restore && fx.charEl) fx.charEl.style.opacity = "";
+    charFxRef.current.delete(key);
   };
 
-  const runFragmentLoop = (fx) => {
-    cancelAnimationFrame(fx.raf);
+  const animateCharFx = (key) => {
+    const fx = charFxRef.current.get(key);
+    if (!fx) return;
 
     const frame = (now) => {
-      if (shatterFxRef.current !== fx) return;
+      const current = charFxRef.current.get(key);
+      if (!current || current !== fx) return;
 
-      if (fx.mode === "out") {
-        const t = Math.min(1, (now - fx.startedAt) / SHATTER.outMs);
+      const duration = fx.mode === "out" ? CHAR_FX.outMs : CHAR_FX.backMs;
+      const t = Math.min(1, (now - fx.startedAt) / duration);
+      drawCharParticles(fx, t, fx.mode);
 
-        applyShatter(fx, easeOutCubic(t));
-        drawFragments(fx);
-
-        if (t >= 1) {
-          fx.mode = "shattered";
-          return; // settled: stop the loop
-        }
-      } else if (fx.mode === "back") {
-        const t = Math.min(1, (now - fx.startedAt) / SHATTER.backMs);
-
-        applyReconstruction(fx, easeInOutCubic(t));
-        drawFragments(fx);
-
-        if (t >= 1) {
-          stopShatter();
-          return;
-        }
+      if (t < 1) {
+        fx.raf = requestAnimationFrame(frame);
+        return;
       }
 
-      fx.raf = requestAnimationFrame(frame);
+      if (fx.mode === "out") {
+        // Hold the scattered state while hovered (no loop needed).
+        return;
+      }
+
+      // Reconstructed.
+      stopCharFx(key, true);
+      setHoveredChar((prev) => (prev === key ? null : prev));
     };
 
+    cancelAnimationFrame(fx.raf);
     fx.raf = requestAnimationFrame(frame);
   };
 
-  const shatterText = () => {
+  const handleCharEnter = (key, charEl) => {
     if (prefersReducedMotion()) return;
+    const host = signatureTextRef.current;
+    if (!host || !charEl) return;
 
-    const textEl = signatureTextRef.current;
-    const canvas = fragmentCanvasRef.current;
-    const button = signatureRef.current;
+    const existing = charFxRef.current.get(key);
+    if (existing && existing.mode === "out") return;
+    if (existing) stopCharFx(key, false);
 
-    if (!textEl || !canvas || !button) return;
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.position = "absolute";
+    canvas.style.pointerEvents = "none";
+    canvas.style.zIndex = "6";
+    host.appendChild(canvas);
 
-    const mode = shatterFxRef.current?.mode;
-
-    if (mode === "out" || mode === "shattered") return;
-
-    if (shatterFxRef.current) stopShatter(false);
-
-    const setup = createFragments(textEl, canvas, button);
-
+    const setup = sampleCharParticles(charEl, host, canvas);
     if (!setup) {
-      textEl.style.opacity = "";
+      canvas.remove();
+      charEl.style.opacity = "";
       return;
     }
 
-    // Hide the real glyphs while the fragments carry the shape.
-    textEl.style.opacity = "0";
-    canvas.style.opacity = "1";
-
+    charEl.style.opacity = "0";
     const fx = {
       ...setup,
+      canvas,
+      charEl,
       mode: "out",
-      raf: 0,
       startedAt: performance.now(),
-      onResize: () => stopShatter(),
+      raf: 0,
+      from: [],
     };
-
-    shatterFxRef.current = fx;
-    window.addEventListener("resize", fx.onResize);
-
-    drawFragments(fx);
-    runFragmentLoop(fx);
+    charFxRef.current.set(key, fx);
+    setHoveredChar(key);
+    animateCharFx(key);
   };
 
-  const restoreText = () => {
-    const fx = shatterFxRef.current;
-
+  const handleCharLeave = (key) => {
+    const fx = charFxRef.current.get(key);
     if (!fx || fx.mode === "back") return;
-
+    fx.from = fx.particles.map((p) => ({
+      x: p.cx ?? p.tx,
+      y: p.cy ?? p.ty,
+      a: p.ca ?? p.alpha,
+    }));
     fx.mode = "back";
     fx.startedAt = performance.now();
-    fx.backFrom = fx.fragments.map((f) => ({ x: f.x, y: f.y }));
-
-    runFragmentLoop(fx);
+    animateCharFx(key);
   };
 
   // Back To Top
@@ -434,10 +403,6 @@ export default function Footer() {
               ref={signatureRef}
               type="button"
               onClick={handleNameClick}
-              onMouseEnter={shatterText}
-              onMouseLeave={restoreText}
-              onFocus={shatterText}
-              onBlur={restoreText}
               aria-label="Animate Atik Hassan signature"
               className="signature-name group relative mb-6 inline-block border-0 bg-transparent p-2 text-left"
             >
@@ -475,22 +440,32 @@ export default function Footer() {
 
               {/* Name */}
               <span ref={signatureTextRef} className="signature-text">
-                ATIK HASSAN
+                {Array.from(SIGNATURE_NAME).map((char, index) => {
+                  if (char === " ") {
+                    return (
+                      <span key={`space-${index}`} className="signature-char-space" aria-hidden="true">
+                        {"\u00A0"}
+                      </span>
+                    );
+                  }
+
+                  const key = `sig-${index}-${char}`;
+                  return (
+                    <span
+                      key={key}
+                      className={`signature-char${hoveredChar === key ? " is-shattering" : ""}`}
+                      onMouseEnter={(e) => handleCharEnter(key, e.currentTarget)}
+                      onMouseLeave={() => handleCharLeave(key)}
+                      onFocus={(e) => handleCharEnter(key, e.currentTarget)}
+                      onBlur={() => handleCharLeave(key)}
+                      tabIndex={-1}
+                    >
+                      {char}
+                    </span>
+                  );
+                })}
                 <span className="signature-dot">.</span>
               </span>
-
-              {/* Fragment layer (the shattered text pieces) */}
-              <canvas
-                ref={fragmentCanvasRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute z-[2] opacity-0"
-              />
-
-              {/* Light Sweep */}
-              <span
-                className="signature-light-sweep"
-                aria-hidden="true"
-              />
 
             </button>
 

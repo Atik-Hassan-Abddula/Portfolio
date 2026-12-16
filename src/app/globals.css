@@ -1382,124 +1382,190 @@ html.dark .neural-core-label {
 }
 
 /* ============================================
-   Selected Projects — centered single-column list
+   Selected Projects — 3D circular orbit showcase
    ============================================
-   One card per row at every breakpoint, spanning the same 1320px content
-   container used by Skills (and the rest of the Projects section). Below lg
-   cards scroll normally; on lg+ they pin and stack (see the sticky rules
-   further down). Cards keep the alternating horizontal entrance
-   (translateX + opacity) driven by each card's IntersectionObserver. */
+   A scroll-driven sticky stage. The outer runway provides scroll distance;
+   the inner sticky viewport pins the 3D carousel while the page scrolls.
+   Card transforms are written directly to DOM (CSS variables / inline
+   transforms) for performance — no React re-renders during scroll.
+   Reduced motion: the orbit collapses to a static, accessible card grid. */
 
-.project-deck {
+.projects-orbit-runway {
+  position: relative;
+}
+
+.projects-orbit-sticky {
+  position: sticky;
+  top: calc(var(--nav-offset, 5.5rem) + 0.5rem);
+}
+
+.projects-orbit-stage {
+  position: relative;
+  width: 100%;
+  min-height: clamp(520px, 72svh, 760px);
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  width: 100%;
-  margin-inline: auto;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+  perspective-origin: 50% 46%;
+  overflow: visible;
   isolation: isolate;
+  touch-action: pan-y;
 }
 
-.project-deck__item {
+.projects-orbit-scene {
+  position: relative;
+  width: min(340px, calc(100vw - 3rem));
+  height: clamp(430px, 58svh, 560px);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.projects-orbit-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
   width: 100%;
-  min-width: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+  transition: filter 0.35s ease, opacity 0.35s ease;
 }
 
-/* Premium alternating horizontal entrance. Every card is the animated unit
-   (translateX + opacity only), and direction is fixed by card order: odd
-   cards enter from the RIGHT, even from the LEFT. data-in-view is toggled by
-   the card's IntersectionObserver, so the motion reverses cleanly and never
-   restarts while a card stays visible. */
-.project-deck {
-  --project-enter-x: 24px;
+.projects-orbit-card[data-active="true"] {
+  filter: none;
 }
 
-.project-deck__reveal {
+.projects-orbit-card[data-active="false"] {
+  filter: saturate(0.55) brightness(0.72);
+}
+
+.projects-orbit-card__inner {
   width: 100%;
-  max-width: 100%;
-  margin-inline: auto;
-  opacity: 0;
-  transform: translateX(
-    calc(var(--project-enter-dir, 1) * var(--project-enter-x))
-  );
-  transition:
-    transform 1.35s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 1.2s ease-out;
-  will-change: transform, opacity;
+  height: 100%;
 }
 
-.project-deck__item:nth-child(odd) {
-  --project-enter-dir: 1;
+/* Ground glow under the orbit */
+.projects-orbit-floor {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: min(560px, 86vw);
+  height: 120px;
+  transform: translateX(-50%) rotateX(78deg);
+  background: radial-gradient(ellipse at center, rgba(22, 139, 255, 0.28) 0%, rgba(99, 102, 241, 0.14) 35%, transparent 72%);
+  filter: blur(10px);
+  pointer-events: none;
+  opacity: 0.9;
 }
 
-.project-deck__item:nth-child(even) {
-  --project-enter-dir: -1;
-}
-
-.project-deck__item[data-in-view="true"] .project-deck__reveal {
+.dark .projects-orbit-floor {
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.28) 0%, rgba(99, 102, 241, 0.18) 35%, transparent 72%);
   opacity: 1;
-  transform: translateX(0);
-}
-
-@media (min-width: 640px) {
-  .project-deck {
-    --project-enter-x: 36px;
-  }
-}
-
-@media (min-width: 768px) {
-  .project-deck {
-    --project-enter-x: 48px;
-  }
-}
-
-@media (min-width: 768px) {
-  .project-deck {
-    gap: 2rem;
-  }
 }
 
 @media (min-width: 1024px) {
-  .project-deck {
-    --project-enter-x: 64px;
-    gap: 0;
-    padding-block: 1rem 5rem;
-    perspective: 1800px;
+  .projects-orbit-scene {
+    width: min(360px, 30vw);
+    height: clamp(460px, 60svh, 580px);
   }
 
-  /* Sticky deck: every card pins under the navbar at its own offset, and the
-     next card (higher z-index) slides over it, leaving a thin top edge. */
-  .project-deck__item {
-    position: sticky;
-    top: calc(5.5rem + var(--deck-index, 0) * 1.5rem);
-    z-index: calc(10 + var(--deck-index, 0));
-    width: 100%;
-    margin-inline: auto;
-    transform-origin: center top;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .project-deck__item:hover {
-      transform: translate3d(0, -5px, 0) scale(1.003);
-    }
+  .projects-orbit-stage {
+    min-height: clamp(560px, 74svh, 800px);
+    perspective: 1600px;
   }
 }
 
+@media (min-width: 1280px) {
+  .projects-orbit-scene {
+    width: 380px;
+    height: 580px;
+  }
+}
+
+@media (max-width: 639px) {
+  .projects-orbit-stage {
+    min-height: clamp(500px, 68svh, 700px);
+    perspective: 1100px;
+  }
+
+  .projects-orbit-scene {
+    width: min(300px, calc(100vw - 2.5rem));
+    height: clamp(420px, 58svh, 520px);
+  }
+}
+
+/* Reduced motion: no sticky runway, no 3D orbit; show a clean grid. */
 @media (prefers-reduced-motion: reduce) {
-  .project-deck__item {
-    transform: none !important;
-    transition: none !important;
+  .projects-orbit-runway {
+    height: auto !important;
   }
 
-  .project-deck__reveal {
-    opacity: 1 !important;
+  .projects-orbit-sticky {
+    position: relative;
+    top: auto;
+  }
+
+  .projects-orbit-stage {
+    min-height: auto;
+    perspective: none;
+    overflow: visible;
+    display: block;
+  }
+
+  .projects-orbit-scene {
+    width: 100%;
+    height: auto;
     transform: none !important;
-    transition: none !important;
-    will-change: auto;
+    transform-style: flat;
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .projects-orbit-card {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto;
+    height: 100%;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    backface-visibility: visible;
+    pointer-events: auto !important;
+  }
+
+  .projects-orbit-card__inner {
+    height: 100%;
+  }
+
+  .projects-orbit-floor {
+    display: none;
+  }
+
+  .projects-orbit-card .project-card::after {
+    opacity: 0.9;
+  }
+
+  .projects-orbit-hint {
+    display: none !important;
   }
 }
 
+@media (prefers-reduced-motion: reduce) and (min-width: 640px) {
+  .projects-orbit-scene {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
+@media (prefers-reduced-motion: reduce) and (min-width: 1200px) {
+  .projects-orbit-scene {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 
 /* ============================================
    Project card electric border (scroll-triggered)
@@ -1617,87 +1683,124 @@ html.dark .neural-core-label {
 }
 
 /* ============================================
-   Cursor Glow
-   One fixed layer, mounted once in app/layout.js.
-   A fast core and a slow, blurred trail follow the real pointer.
-   Everything here is decorative and non-interactive.
+   Custom Cursor — Electric Blue Neon Ring
+   Mounted once in app/layout.js (CursorGlow.jsx).
+   Native cursor is hidden only when .cursor-ring-ready is set on <html>.
    ============================================ */
 
-.cursor-glow {
+.cursor-neon-ring {
+  --cursor-ring-rgb: 22, 139, 255;
+  --cursor-glow-rgb: 141, 231, 255;
   position: fixed;
-  inset: 0;
-  z-index: 30;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-  contain: layout paint;
-}
-
-.cursor-glow__core,
-.cursor-glow__trail {
-  position: absolute;
   top: 0;
   left: 0;
-  width: 34rem;
-  height: 34rem;
-  margin: -17rem 0 0 -17rem;
-  border-radius: 50%;
+  z-index: 10000;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(var(--cursor-ring-rgb), 0.95);
+  background: transparent;
+  box-shadow:
+    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.12) inset,
+    0 0 6px rgba(var(--cursor-ring-rgb), 0.44),
+    0 0 12px rgba(var(--cursor-glow-rgb), 0.2),
+    0 0 22px rgba(var(--cursor-ring-rgb), 0.12);
   opacity: 0;
   pointer-events: none;
-  will-change: transform, opacity;
-  transform: translate3d(-100vw, -100vh, 0);
+  will-change: transform, opacity, width, height, box-shadow;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  transition:
+    width 180ms ease,
+    height 180ms ease,
+    opacity 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 220ms ease;
 }
 
-.cursor-glow__core {
-  background: radial-gradient(
-    circle,
-    rgba(56, 189, 248, 0.2) 0%,
-    rgba(129, 140, 248, 0.11) 32%,
-    rgba(139, 92, 246, 0.05) 54%,
-    transparent 72%
-  );
+.cursor-neon-ring__core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(var(--cursor-glow-rgb), 0.92);
+  box-shadow: 0 0 5px rgba(var(--cursor-glow-rgb), 0.85);
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
 }
 
-.cursor-glow__trail {
-  background: radial-gradient(
-    circle,
-    rgba(139, 92, 246, 0.16) 0%,
-    rgba(141, 231, 255, 0.07) 38%,
-    transparent 70%
-  );
-  filter: blur(14px);
+.cursor-neon-ring[data-hover="pointer"] {
+  width: 28px;
+  height: 28px;
+  border-color: rgba(var(--cursor-glow-rgb), 0.95);
+  background: rgba(var(--cursor-ring-rgb), 0.06);
+  box-shadow:
+    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.18) inset,
+    0 0 10px rgba(var(--cursor-ring-rgb), 0.58),
+    0 0 20px rgba(var(--cursor-glow-rgb), 0.28),
+    0 0 34px rgba(var(--cursor-ring-rgb), 0.14);
 }
 
-/* Light mode: deeper, saturated tints stay visible on white without
-   washing the page out. */
-html:not(.dark) .cursor-glow__core {
-  background: radial-gradient(
-    circle,
-    rgba(14, 165, 233, 0.12) 0%,
-    rgba(99, 102, 241, 0.08) 32%,
-    rgba(124, 58, 237, 0.04) 54%,
-    transparent 72%
-  );
+.cursor-neon-ring[data-hover="card"] {
+  width: 36px;
+  height: 36px;
+  border-color: rgba(var(--cursor-glow-rgb), 0.9);
+  background: rgba(var(--cursor-ring-rgb), 0.04);
+  box-shadow:
+    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.14) inset,
+    0 0 10px rgba(var(--cursor-ring-rgb), 0.42),
+    0 0 22px rgba(var(--cursor-glow-rgb), 0.2),
+    0 0 38px rgba(var(--cursor-ring-rgb), 0.1);
 }
 
-html:not(.dark) .cursor-glow__trail {
-  background: radial-gradient(
-    circle,
-    rgba(124, 58, 237, 0.09) 0%,
-    rgba(14, 165, 233, 0.05) 38%,
-    transparent 70%
-  );
+html:not(.dark) .cursor-neon-ring {
+  border-color: rgba(var(--cursor-ring-rgb), 0.9);
+  box-shadow:
+    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.14) inset,
+    0 0 6px rgba(var(--cursor-ring-rgb), 0.28),
+    0 0 14px rgba(var(--cursor-glow-rgb), 0.18),
+    0 0 22px rgba(var(--cursor-ring-rgb), 0.08);
+}
+
+html:not(.dark) .cursor-neon-ring__core {
+  background: rgba(var(--cursor-ring-rgb), 0.92);
+  box-shadow: 0 0 5px rgba(var(--cursor-ring-rgb), 0.55);
+}
+
+html:not(.dark) .cursor-neon-ring[data-hover="pointer"] {
+  border-color: rgba(var(--cursor-glow-rgb), 0.92);
+  background: rgba(var(--cursor-ring-rgb), 0.06);
+  box-shadow:
+    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.16) inset,
+    0 0 10px rgba(var(--cursor-ring-rgb), 0.34),
+    0 0 20px rgba(var(--cursor-glow-rgb), 0.2),
+    0 0 32px rgba(var(--cursor-ring-rgb), 0.08);
+}
+
+html:not(.dark) .cursor-neon-ring[data-hover="card"] {
+  border-color: rgba(var(--cursor-ring-rgb), 0.88);
+  background: rgba(var(--cursor-ring-rgb), 0.04);
 }
 
 @media (hover: none), (pointer: coarse) {
-  .cursor-glow {
-    display: none;
+  .cursor-neon-ring {
+    display: none !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor-glow {
-    display: none;
+  .cursor-neon-ring {
+    display: none !important;
+  }
+}
+
+@media (pointer: fine) {
+  html.cursor-ring-ready,
+  html.cursor-ring-ready * {
+    cursor: none !important;
   }
 }
 
@@ -2257,46 +2360,46 @@ html:not(.dark) .skills-section .skills-card__desc {
   font-weight: 900;
   line-height: 1.2;
   letter-spacing: 0.08em;
-
-  background: linear-gradient(
-    110deg,
-    #168BFF 0%,
-    #8DE7FF 25%,
-    #FFFFFF 45%,
-    #8DE7FF 65%,
-    #168BFF 100%
-  );
-
-  background-size: 250% auto;
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-
-  filter: drop-shadow(
-    0 0 8px rgba(22, 139, 255, 0.35)
-  );
-
-  animation: signature-gradient 6s ease-in-out infinite;
-
-  transition:
-    filter 0.4s ease,
-    transform 0.4s ease;
+  color: #8DE7FF;
 }
 
-/* Signature on light surfaces: deeper stops keep the gradient readable. */
-html:not(.dark) .signature-text {
-  background: linear-gradient(
-    110deg,
-    #0369a1 0%,
-    #0284c7 25%,
-    #4f46e5 45%,
-    #0ea5e9 65%,
-    #0369a1 100%
-  );
-  background-size: 250% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
+/* Visible by default: solid premium Electric Blue/Cyan (no transparent fill). */
+.signature-char {
+  display: inline-block;
+  position: relative;
+  color: #8DE7FF;
+  -webkit-text-fill-color: #8DE7FF;
+  text-shadow:
+    0 0 10px rgba(22, 139, 255, 0.35),
+    0 0 24px rgba(22, 139, 255, 0.18);
+  cursor: default;
+  outline: none;
+  transition: opacity 120ms ease, text-shadow 180ms ease, color 180ms ease;
+  will-change: opacity;
+}
+
+.signature-char:hover {
+  color: #BFEFFF;
+  -webkit-text-fill-color: #BFEFFF;
+  text-shadow:
+    0 0 10px rgba(141, 231, 255, 0.65),
+    0 0 24px rgba(22, 139, 255, 0.5);
+}
+
+.signature-char.is-shattering {
+  transition: opacity 80ms ease;
+}
+
+.signature-char-space {
+  display: inline-block;
+  width: 0.28em;
+}
+
+/* Signature on light surfaces: clear, solid contrast. */
+html:not(.dark) .signature-char {
+  color: #0369a1;
+  -webkit-text-fill-color: #0369a1;
+  text-shadow: 0 0 10px rgba(14, 165, 233, 0.18);
 }
 
 html:not(.dark) .signature-dot {
@@ -2321,6 +2424,17 @@ html:not(.dark) .signature-spark {
   }
 }
 
+@keyframes signature-ambient-glow {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(22, 139, 255, 0.28));
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 10px rgba(22, 139, 255, 0.45))
+      drop-shadow(0 0 22px rgba(141, 231, 255, 0.22));
+  }
+}
+
 /* Signature Dot */
 .signature-dot {
   color: #8DE7FF;
@@ -2328,14 +2442,16 @@ html:not(.dark) .signature-spark {
   text-shadow: 0 0 12px #168BFF;
 }
 
-/* Hover Name Glow */
-.signature-name:hover .signature-text {
+/* Hover name glow (no displacement). Applied to wrapper, not clipped text. */
+.signature-name {
+  animation: signature-ambient-glow 4.8s ease-in-out infinite;
+}
+
+.signature-name:hover {
   filter:
     drop-shadow(0 0 8px #168BFF)
     drop-shadow(0 0 18px #8DE7FF)
     drop-shadow(0 0 28px rgba(22, 139, 255, 0.7));
-
-  transform: translateY(-2px);
 }
 
 /* =====================================================
@@ -2518,27 +2634,9 @@ html:not(.dark) .signature-spark {
   }
 }
 
-/* =====================================================
-   LIGHT SWEEP
-===================================================== */
-
+/* Light sweep removed (kept rule harmlessly in case of stale markup). */
 .signature-light-sweep {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-
-  pointer-events: none;
-
-  background: linear-gradient(
-    110deg,
-    transparent 35%,
-    rgba(141, 231, 255, 0.35) 50%,
-    transparent 65%
-  );
-
-  transform: translateX(-120%);
-
-  animation: signature-light-sweep 6s ease-in-out infinite;
+  display: none !important;
 }
 
 @keyframes signature-light-sweep {
@@ -2572,8 +2670,12 @@ html:not(.dark) .signature-spark {
 }
 
 .signature-name.signature-burst .signature-text {
+  animation: none;
+}
+
+.signature-name.signature-burst {
   animation:
-    signature-gradient 6s ease-in-out infinite,
+    signature-ambient-glow 4.8s ease-in-out infinite,
     signature-click-glow 0.8s ease-out 1;
 }
 
