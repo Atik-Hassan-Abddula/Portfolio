@@ -3,6 +3,7 @@ import { personalInfo } from "@/data/portfolioData";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import CursorGlow from "@/components/CursorGlow";
 import MouseGlow from "@/components/MouseGlow";
+import Preloader from "@/components/Preloader";
 
 export const metadata = {
   title: `${personalInfo.name} | ${personalInfo.role}`,
@@ -57,6 +58,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-white text-slate-900 transition-colors duration-500 dark:bg-[#030712] dark:text-slate-100 selection:bg-blue-500/30 selection:text-blue-200">
+        <Preloader />
         <ThemeProvider>{children}</ThemeProvider>
 
         {/* Global mouse-following ambient glow (behind interactive content). */}

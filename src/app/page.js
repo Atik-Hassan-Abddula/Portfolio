@@ -15,7 +15,6 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import ResumeModal from "@/components/ResumeModal";
 import SmoothScroll from "@/components/SmoothScroll";
-import Preloader from "@/components/Preloader";
 
 export default function Home() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
@@ -34,9 +33,6 @@ export default function Home() {
   return (
     <SmoothScroll>
       <div className="relative min-h-screen w-full overflow-x-clip flex flex-col bg-white text-slate-900 transition-colors duration-500 dark:bg-[#030712] dark:text-slate-100 selection:bg-blue-500/30 selection:text-blue-200">
-        {/* Cosmic identity opening sequence (initial load / refresh only) */}
-        <Preloader />
-
         {/* Scroll-linked progress bar (top of viewport) */}
         <ScrollProgress />
 

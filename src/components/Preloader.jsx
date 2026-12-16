@@ -199,26 +199,11 @@ export default function Preloader() {
         <div className="absolute -left-24 top-[-18%] h-[30rem] w-[30rem] rounded-full bg-sky-600/[0.14] blur-[130px]" />
         <div className="absolute -right-24 bottom-[-20%] h-[30rem] w-[30rem] rounded-full bg-violet-600/[0.16] blur-[130px]" />
         <div className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-700/[0.14] blur-[120px]" />
-        {/* Spotlight column behind the cube */}
-        <div className="absolute -top-10 left-1/2 h-[120%] w-44 -translate-x-1/2 bg-gradient-to-b from-indigo-200/[0.09] via-indigo-400/[0.04] to-transparent blur-md" />
-        {/* Fine grid, barely-there */}
-        <div className="absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgba(125,211,252,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(167,139,250,0.05)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+
         <StarField />
       </div>
 
-      {/* Corner HUD micro-marks */}
-      <span aria-hidden="true" className="absolute left-4 top-4 font-mono text-[7px] uppercase tracking-[0.5em] text-slate-600 sm:left-6 sm:top-6 sm:text-[8px]">
-        SYS.INIT//
-      </span>
-      <span aria-hidden="true" className="absolute right-4 top-4 font-mono text-[7px] uppercase tracking-[0.5em] text-slate-600 sm:right-6 sm:top-6 sm:text-[8px]">
-        {"//"}LOAD.SEQ_01
-      </span>
-      <span aria-hidden="true" className="absolute bottom-4 left-4 font-mono text-[7px] uppercase tracking-[0.5em] text-slate-700 sm:bottom-6 sm:left-6 sm:text-[8px]">
-        Neural.Portfolio
-      </span>
-      <span aria-hidden="true" className="absolute bottom-4 right-4 font-mono text-[7px] uppercase tracking-[0.5em] text-slate-700 sm:bottom-6 sm:right-6 sm:text-[8px]">
-        Dev//Sequence
-      </span>
+
 
       {/* ===== Centerpiece ===== */}
       <div className={`preloader-content relative flex flex-col items-center px-6 ${exiting ? "preloader-content--exit" : ""}`}>

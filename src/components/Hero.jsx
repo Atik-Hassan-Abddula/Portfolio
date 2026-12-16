@@ -65,8 +65,8 @@ export default function Hero() {
         {/* Desktop hero name. On mobile the same wordmark lives in About. */}
         <Reveal
           trigger="load"
-          y={22}
-          duration={1.15}
+          y={24}
+          duration={0.9}
           delay={0.1}
           className="relative z-[3] hidden max-w-full md:block"
         >
