@@ -55,6 +55,9 @@ const STARLIGHT_CSS = `
   pointer-events: none;
   color: #8DE7FF;
   -webkit-text-fill-color: #8DE7FF;
+  /* Hidden by default; the sweep animation reveals a moving window. */
+  clip-path: inset(0 100% 0 0%);
+  -webkit-clip-path: inset(0 100% 0 0%);
 }
 
 .starlight-fill-gradient .starlight-char {
@@ -67,34 +70,24 @@ const STARLIGHT_CSS = `
 }
 
 .starlight-name.starlight-sweep-on .starlight-fill-gradient {
-  animation: starlight-sweep 10.4s linear infinite;
+  animation: starlight-sweep 5s linear infinite;
 }
 
 @keyframes starlight-sweep {
-  /* Start at RIGHT edge, then move RIGHT -> LEFT */
+  /* Start at far LEFT edge */
   0% {
-    clip-path: inset(0 0% 0 78%);
-    -webkit-clip-path: inset(0 0% 0 78%);
-  }
-  /* Reached LEFT edge */
-  12% {
     clip-path: inset(0 78% 0 0%);
     -webkit-clip-path: inset(0 78% 0 0%);
   }
-  /* Pause at LEFT edge (~4s) */
-  50% {
-    clip-path: inset(0 78% 0 0%);
-    -webkit-clip-path: inset(0 78% 0 0%);
+  /* Move LEFT -> RIGHT and fully exit at far RIGHT edge */
+  30% {
+    clip-path: inset(0 -22% 0 100%);
+    -webkit-clip-path: inset(0 -22% 0 100%);
   }
-  /* Move LEFT -> RIGHT, reached RIGHT edge */
-  62% {
-    clip-path: inset(0 0% 0 78%);
-    -webkit-clip-path: inset(0 0% 0 78%);
-  }
-  /* Pause at RIGHT edge (~4s) */
+  /* Pause (normal appearance) then restart from LEFT on next loop */
   100% {
-    clip-path: inset(0 0% 0 78%);
-    -webkit-clip-path: inset(0 0% 0 78%);
+    clip-path: inset(0 -22% 0 100%);
+    -webkit-clip-path: inset(0 -22% 0 100%);
   }
 }
 
@@ -186,6 +179,12 @@ html:not(.dark) .starlight-char {
   .starlight-name {
     animation: none !important;
     transition: none !important;
+  }
+
+  .starlight-fill-gradient {
+    animation: none !important;
+    clip-path: inset(0 100% 0 0%) !important;
+    -webkit-clip-path: inset(0 100% 0 0%) !important;
   }
 }
 `;
@@ -458,7 +457,7 @@ export default function StarlightName({
     if (!el) return undefined;
     if (prefersReducedMotion()) return undefined;
 
-    // Enable the solid-color sweep (right->left, pause, left->right, pause).
+    // Enable the solid-color sweep (left->right, exit, pause 3-4s, restart from left).
     el.classList.add("starlight-sweep-on");
 
     return () => {
