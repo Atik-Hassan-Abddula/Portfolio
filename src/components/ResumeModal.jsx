@@ -22,8 +22,14 @@ const PDF_URL = "/resume.pdf";
 const PDF_VIEW_URL = `${PDF_URL}#view=FitH&navpanes=0`;
 const PDFJS_WORKER_URL = "/pdf.worker.min.mjs";
 
-/** Below this width the native PDF viewer cannot fit the page reliably. */
-const COMPACT_PDF_QUERY = "(max-width: 767px)";
+/**
+ * Below this width — and on touch devices with a very short viewport
+ * (a phone in landscape) — the native PDF viewer cannot fit the page, so the
+ * pages are painted with pdf.js instead. The `pointer: coarse` half keeps
+ * short desktop windows on the browser's own viewer.
+ */
+const COMPACT_PDF_QUERY =
+  "(max-width: 767px), (max-height: 560px) and (pointer: coarse)";
 
 function useMediaQuery(query) {
   const subscribe = useCallback(
@@ -119,18 +125,23 @@ function CompactPdfPages({ reloadKey, onReady, onFail }) {
     let paintedWidth = 0;
     let painting = false;
 
+    const measureAvailable = () => {
+      const styles = window.getComputedStyle(host);
+      return (
+        host.clientWidth -
+        (parseFloat(styles.paddingLeft) || 0) -
+        (parseFloat(styles.paddingRight) || 0)
+      );
+    };
+
     const paint = async () => {
       if (!doc || cancelled || painting) return;
 
-      const styles = window.getComputedStyle(host);
-      const available =
-        host.clientWidth -
-        (parseFloat(styles.paddingLeft) || 0) -
-        (parseFloat(styles.paddingRight) || 0);
-
+      const available = measureAvailable();
       if (available < 1 || Math.abs(available - paintedWidth) < 2) return;
 
       painting = true;
+      let painted = false;
       try {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const pages = [];
@@ -153,11 +164,19 @@ function CompactPdfPages({ reloadKey, onReady, onFail }) {
         if (cancelled) return;
         paintedWidth = available;
         host.replaceChildren(...pages);
+        painted = true;
         readyRef.current?.();
       } catch {
         if (!cancelled) failRef.current?.();
       } finally {
         painting = false;
+      }
+
+      // A resize can land while the pages are still rendering: refit once more
+      // for the new width instead of leaving the pages at a stale size.
+      if (painted && !cancelled) {
+        const next = measureAvailable();
+        if (next >= 1 && Math.abs(next - paintedWidth) >= 2) paint();
       }
     };
 

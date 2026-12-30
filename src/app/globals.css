@@ -2658,6 +2658,39 @@ html:not(.dark) .signature-spark {
   margin-bottom: 0;
 }
 
+/* Notched phones: keep the header controls clear of the sensor housing when
+   the device is turned to landscape. The values match the Tailwind padding
+   (px-3 / sm:px-5 / lg:px-7) so desktop is unchanged — env() is 0 there. */
+@supports (padding: max(0px)) {
+  .resume-modal-header {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+
+  @media (min-width: 640px) {
+    .resume-modal-header {
+      padding-left: max(1.25rem, env(safe-area-inset-left));
+      padding-right: max(1.25rem, env(safe-area-inset-right));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .resume-modal-header {
+      padding-left: max(1.75rem, env(safe-area-inset-left));
+      padding-right: max(1.75rem, env(safe-area-inset-right));
+    }
+  }
+}
+
+/* Phone widths: leave room for the home indicator under the last page. */
+@media (max-width: 767px) {
+  @supports (padding: max(0px)) {
+    .resume-pdf-scroll {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  }
+}
+
 /* Short viewports (landscape phones): give the document the room. */
 @media (max-height: 480px) {
   .resume-modal-header {
