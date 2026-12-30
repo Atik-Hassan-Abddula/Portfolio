@@ -61,11 +61,13 @@ export default function Home() {
         {/* Floating Back-to-Top control */}
         <BackToTop />
 
-        {/* Resume Modal */}
-        <ResumeModal
-          isOpen={isResumeOpen}
-          onClose={() => setIsResumeOpen(false)}
-        />
+        {/* Resume Modal — mounts fresh on every open */}
+        {isResumeOpen && (
+          <ResumeModal
+            isOpen={isResumeOpen}
+            onClose={() => setIsResumeOpen(false)}
+          />
+        )}
       </div>
     </SmoothScroll>
   );

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { GithubIcon } from "@/components/Icons";
 import ProjectScreenshot from "@/components/ProjectScreenshot";
-import { isValidHttpUrl } from "@/lib/urls";
+import { getProjectRepoLinks, isValidHttpUrl } from "@/lib/urls";
 
 const backdropVariants = {
   hidden: { opacity: 0 },
@@ -45,9 +45,7 @@ const panelVariants = {
 export default function ProjectModal({ project, onClose, index = 0 }) {
   const isOpen = Boolean(project);
   const liveUrl = isValidHttpUrl(project?.liveUrl) ? project.liveUrl : null;
-  const githubUrl = isValidHttpUrl(project?.githubUrl)
-    ? project.githubUrl
-    : null;
+  const repoLinks = getProjectRepoLinks(project);
 
   /* Escape key handler */
   const handleKey = useCallback(
@@ -231,17 +229,19 @@ export default function ProjectModal({ project, onClose, index = 0 }) {
                       Visit Live Site
                     </a>
                   )}
-                  {githubUrl && (
+                  {repoLinks.map((repo) => (
                     <a
-                      href={githubUrl}
+                      key={repo.key}
+                      href={repo.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`${project.title} — ${repo.name}`}
                       className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-400 active:translate-y-0 dark:border-slate-600 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:border-slate-500"
                     >
                       <GithubIcon className="h-4 w-4" />
-                      View Source Code
+                      {repo.key === "source" ? "View Source Code" : repo.name}
                     </a>
-                  )}
+                  ))}
                 </div>
               </div>
             </div>

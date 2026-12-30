@@ -1683,128 +1683,6 @@ html.dark .neural-core-label {
 }
 
 /* ============================================
-   Custom Cursor — Electric Blue Neon Ring
-   Mounted once in app/layout.js (CursorGlow.jsx).
-   Native cursor is hidden only when .cursor-ring-ready is set on <html>.
-   ============================================ */
-
-.cursor-neon-ring {
-  --cursor-ring-rgb: 22, 139, 255;
-  --cursor-glow-rgb: 141, 231, 255;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 10000;
-  width: 17px;
-  height: 17px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(var(--cursor-ring-rgb), 0.95);
-  background: transparent;
-  box-shadow:
-    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.12) inset,
-    0 0 6px rgba(var(--cursor-ring-rgb), 0.44),
-    0 0 12px rgba(var(--cursor-glow-rgb), 0.2),
-    0 0 22px rgba(var(--cursor-ring-rgb), 0.12);
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform, opacity, width, height, box-shadow;
-  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
-  transition:
-    width 180ms ease,
-    height 180ms ease,
-    opacity 180ms ease,
-    border-color 180ms ease,
-    background-color 180ms ease,
-    box-shadow 220ms ease;
-}
-
-.cursor-neon-ring__core {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 3px;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(var(--cursor-glow-rgb), 0.92);
-  box-shadow: 0 0 5px rgba(var(--cursor-glow-rgb), 0.85);
-  transform: translate(-50%, -50%);
-  opacity: 0.85;
-  transition: background-color 180ms ease, box-shadow 180ms ease;
-}
-
-.cursor-neon-ring[data-hover="pointer"] {
-  width: 28px;
-  height: 28px;
-  border-color: rgba(var(--cursor-glow-rgb), 0.95);
-  background: rgba(var(--cursor-ring-rgb), 0.06);
-  box-shadow:
-    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.18) inset,
-    0 0 10px rgba(var(--cursor-ring-rgb), 0.58),
-    0 0 20px rgba(var(--cursor-glow-rgb), 0.28),
-    0 0 34px rgba(var(--cursor-ring-rgb), 0.14);
-}
-
-.cursor-neon-ring[data-hover="card"] {
-  width: 36px;
-  height: 36px;
-  border-color: rgba(var(--cursor-glow-rgb), 0.9);
-  background: rgba(var(--cursor-ring-rgb), 0.04);
-  box-shadow:
-    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.14) inset,
-    0 0 10px rgba(var(--cursor-ring-rgb), 0.42),
-    0 0 22px rgba(var(--cursor-glow-rgb), 0.2),
-    0 0 38px rgba(var(--cursor-ring-rgb), 0.1);
-}
-
-html:not(.dark) .cursor-neon-ring {
-  border-color: rgba(var(--cursor-ring-rgb), 0.9);
-  box-shadow:
-    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.14) inset,
-    0 0 6px rgba(var(--cursor-ring-rgb), 0.28),
-    0 0 14px rgba(var(--cursor-glow-rgb), 0.18),
-    0 0 22px rgba(var(--cursor-ring-rgb), 0.08);
-}
-
-html:not(.dark) .cursor-neon-ring__core {
-  background: rgba(var(--cursor-ring-rgb), 0.92);
-  box-shadow: 0 0 5px rgba(var(--cursor-ring-rgb), 0.55);
-}
-
-html:not(.dark) .cursor-neon-ring[data-hover="pointer"] {
-  border-color: rgba(var(--cursor-glow-rgb), 0.92);
-  background: rgba(var(--cursor-ring-rgb), 0.06);
-  box-shadow:
-    0 0 0 1px rgba(var(--cursor-glow-rgb), 0.16) inset,
-    0 0 10px rgba(var(--cursor-ring-rgb), 0.34),
-    0 0 20px rgba(var(--cursor-glow-rgb), 0.2),
-    0 0 32px rgba(var(--cursor-ring-rgb), 0.08);
-}
-
-html:not(.dark) .cursor-neon-ring[data-hover="card"] {
-  border-color: rgba(var(--cursor-ring-rgb), 0.88);
-  background: rgba(var(--cursor-ring-rgb), 0.04);
-}
-
-@media (hover: none), (pointer: coarse) {
-  .cursor-neon-ring {
-    display: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cursor-neon-ring {
-    display: none !important;
-  }
-}
-
-@media (pointer: fine) {
-  html.cursor-ring-ready,
-  html.cursor-ring-ready * {
-    cursor: none !important;
-  }
-}
-
-/* ============================================
    Footer - quiet entrance
    ============================================ */
 
@@ -2750,5 +2628,102 @@ html:not(.dark) .signature-spark {
 
   .signature-spark {
     opacity: 0.7;
+  }
+}
+
+/* =====================================================
+   RESUME PDF — PHONE VIEWER
+   Below 768px the pages are painted with pdf.js
+   (CompactPdfPages) instead of the browser's native PDF
+   viewer, so the document always fits the modal width.
+===================================================== */
+
+.resume-pdf-scroll {
+  /* Vertical scrolling stays native; pinch-zoom remains available. */
+  touch-action: pan-y pinch-zoom;
+  -webkit-overflow-scrolling: touch;
+}
+
+.resume-pdf-page {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 0.5rem;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.7);
+}
+
+.resume-pdf-page:last-child {
+  margin-bottom: 0;
+}
+
+/* Short viewports (landscape phones): give the document the room. */
+@media (max-height: 480px) {
+  .resume-modal-header {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .resume-modal-icon {
+    height: 2.25rem;
+    width: 2.25rem;
+  }
+
+  .resume-modal-role {
+    display: none;
+  }
+}
+
+/* =====================================================
+   RESUME PDF — PRINT SHEET
+   #resume-print-root is created on demand by the print
+   fallback (pdf.js) and only shown while printing.
+===================================================== */
+
+#resume-print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  body > *:not(#resume-print-root) {
+    display: none !important;
+  }
+
+  #resume-print-root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #resume-print-root .resume-print-page {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #resume-print-root .resume-print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
 }

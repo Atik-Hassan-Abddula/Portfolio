@@ -1,7 +1,6 @@
 import "./globals.css";
 import { personalInfo } from "@/data/portfolioData";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import CursorGlow from "@/components/CursorGlow";
 import MouseGlow from "@/components/MouseGlow";
 import Preloader from "@/components/Preloader";
 
@@ -63,10 +62,6 @@ export default function RootLayout({ children }) {
 
         {/* Global mouse-following ambient glow (behind interactive content). */}
         <MouseGlow />
-
-        {/* One fixed, decorative glow layer for the whole app. Pointer events
-            are disabled in CSS, so it never blocks navigation or forms. */}
-        <CursorGlow />
       </body>
     </html>
   );

@@ -18,8 +18,8 @@ Single-page developer portfolio. Next.js 16.4.2 (App Router) + React 19, **JavaS
 
 ## Architecture
 
-- `src/app/page.js` is the whole site: a `"use client"` component wrapped in `<SmoothScroll>`, composing Preloader, ScrollProgress, fixed side rails (Social/Info), Navbar, Hero → About → Skills → Projects → Education → Contact, Footer, BackToTop, ResumeModal. `layout.js` sets metadata and the pre-paint theme script **but also mounts `ThemeProvider` and `CursorGlow`** — it is not metadata-only.
-- Content lives in `src/data/portfolioData.js`: `personalInfo`, `aboutHighlights`, `stats`, `projectsData` (5 projects), `educationData`, `certificationsData`. **Skills are the exception** — they are hardcoded as the `cards` array in `src/components/Skills.jsx` (6 categories), reusing `techIcons` from `src/components/three/techIconData.js`; the `skillsData` export the README mentions does not exist. Screenshots referenced as `/screenshots/*` live in `public/screenshots/`.
+- `src/app/page.js` is the whole site: a `"use client"` component wrapped in `<SmoothScroll>`, composing Preloader, ScrollProgress, fixed side rails (Social/Info), Navbar, Hero → About → Skills → Projects → Education → Contact, Footer, BackToTop, ResumeModal. `layout.js` sets metadata and the pre-paint theme script **but also mounts `ThemeProvider` and `MouseGlow`** — it is not metadata-only.
+- Content lives in `src/data/portfolioData.js`: `personalInfo`, `aboutHighlights`, `stats`, `projectsData` (6 projects), `educationData`, `certificationsData`. **Skills are the exception** — they are hardcoded as the `cards` array in `src/components/Skills.jsx` (6 categories), reusing `techIcons` from `src/components/three/techIconData.js`; the `skillsData` export the README mentions does not exist. Screenshots referenced as `/screenshots/*` live in `public/screenshots/`.
 - Nearly all components start with `"use client"` (the two pure SVG helpers `Icons.jsx` / `TechIcons.jsx` don't). Don't introduce server-component-only patterns (async server components, RSC data fetching) without checking the Next 16 docs first.
 - Theme: `dark` class on `<html>`, localStorage key `portfolio-theme`, default dark; `ThemeProvider` uses `useSyncExternalStore` plus a `portfolio-theme-change` event for the navbar toggles. `suppressHydrationWarning` on `<html>` is intentional.
 - Scroll contract: `SmoothScroll.jsx` creates Lenis as `window.__lenis`, emits `portfolio:preloader-done`, and all hash navigation goes through `src/lib/scrollToSection.js`. **Any new overlay/modal must call `window.__lenis.stop()` / `.start()`** (see ResumeModal, ProjectModal, Preloader, Navbar mobile menu) or the page scrolls behind it. Lenis is skipped entirely under `prefers-reduced-motion`, so `window.__lenis` can be null — always guard.
@@ -28,7 +28,7 @@ Single-page developer portfolio. Next.js 16.4.2 (App Router) + React 19, **JavaS
 
 ## Gotchas
 
-- `README.md` is stale: component list, "three project cards" (there are 5), the `skillsData` workflow, and "sample resume downloader" (ResumeModal actually downloads the static `public/resume.pdf`; `jspdf` is still a dependency but unused). The code and data file are the source of truth.
+- `README.md` is stale: component list, "three project cards" (there are 6), the `skillsData` workflow, and "sample resume downloader" (ResumeModal actually downloads the static `public/resume.pdf`; `jspdf` is still a dependency but unused). The code and data file are the source of truth.
 - No CI, no tests, no pre-commit hooks. `.next/`, `.vercel/`, and `.env*` are gitignored — keep them uncommitted.
 - The auto-managed blocks below are rewritten/restored by `next dev`; commit them with your work to keep the tree clean.
 

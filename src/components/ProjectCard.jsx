@@ -4,7 +4,7 @@ import { ArrowUpRight, ExternalLink, Eye, Lock } from "lucide-react";
 import { GithubIcon } from "@/components/Icons";
 import { TechIcon } from "@/components/TechIcons";
 import ProjectScreenshot from "@/components/ProjectScreenshot";
-import { isValidHttpUrl } from "@/lib/urls";
+import { getProjectRepoLinks, isValidHttpUrl } from "@/lib/urls";
 
 /**
  * ProjectCard — premium vertical portrait card used in the 3D orbit showcase.
@@ -14,7 +14,8 @@ import { isValidHttpUrl } from "@/lib/urls";
  * - project details (bottom)
  *
  * Keeps all existing project content/actions: title, subtitle, description,
- * technologies, Live Demo, GitHub, and Case Study modal trigger.
+ * technologies, Live Demo, repository links (GitHub or Client/Server), and
+ * Case Study modal trigger.
  */
 export default function ProjectCard({
   project,
@@ -24,7 +25,7 @@ export default function ProjectCard({
 }) {
   const projectNumber = String(index + 1).padStart(2, "0");
   const liveUrl = isValidHttpUrl(project.liveUrl) ? project.liveUrl : null;
-  const githubUrl = isValidHttpUrl(project.githubUrl) ? project.githubUrl : null;
+  const repoLinks = getProjectRepoLinks(project);
   const domain = liveUrl
     ? liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
     : "localhost:3000";
@@ -172,18 +173,30 @@ export default function ProjectCard({
             </a>
           )}
 
-          {githubUrl && (
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white/80 px-3.5 py-2 text-[11px] font-semibold text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:translate-y-0 motion-reduce:transform-none sm:text-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/20 dark:hover:bg-white/[0.08]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <GithubIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>GitHub</span>
-            </a>
-          )}
+          {repoLinks.map((repo) => {
+            const isSplitRepo = repo.key !== "source";
+            return (
+              <a
+                key={repo.key}
+                href={repo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} — ${repo.name}`}
+                title={repo.name}
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white/80 py-2 text-[11px] font-semibold text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:translate-y-0 motion-reduce:transform-none sm:text-xs dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/20 dark:hover:bg-white/[0.08] ${
+                  isSplitRepo
+                    ? "px-2.5 lg:min-w-10 lg:flex-col lg:justify-center lg:gap-0.5 lg:px-1.5 lg:py-1 lg:text-[8px]"
+                    : "px-3.5"
+                }`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <GithubIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className={isSplitRepo ? "leading-none" : undefined}>
+                  {repo.label}
+                </span>
+              </a>
+            );
+          })}
 
           {onViewCaseStudy && (
             <button
